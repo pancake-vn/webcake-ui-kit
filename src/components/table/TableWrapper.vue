@@ -40,7 +40,14 @@
     </template>
 
     <!-- Case 1 & 2: một table duy nhất -->
-    <div v-else class="ui-table__content" ref="bodyRef" :style="contentStyle" @scroll="handleBodyScroll">
+    <div
+      v-else
+      class="ui-table__content"
+      :class="{ 'ui-table__content--empty': isEmpty }"
+      ref="bodyRef"
+      :style="contentStyle"
+      @scroll="handleBodyScroll"
+    >
       <table :class="tableClass" :style="tableStyle">
         <TableColGroup />
         <TableHeader>
@@ -134,6 +141,9 @@ export default {
 
       if (this.minHeight) {
         style.minHeight = `${this.toCssSize(this.minHeight)}`
+      }
+      if (this.isEmpty) {
+        style['--ui-table-header-height'] = this.toCssSize(this.tableContext.layout.headerHeight)
       }
       return style
     },

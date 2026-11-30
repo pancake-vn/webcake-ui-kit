@@ -7,9 +7,9 @@
     </template>
 
     <template v-if="isEmpty">
-      <tr class="ui-table__row">
-        <td colspan="100" :style="{ borderBottom: 'none' }">
-          <div class="ui-table__row-empty ui-table__empty" :style="emptyStyle">
+      <tr class="ui-table__row ui-table__row--empty">
+        <td colspan="100" class="ui-table__cell-empty">
+          <div class="ui-table__row-empty ui-table__empty">
             <slot name="empty">
               <div class="wrapper-img">
                 <img
@@ -41,7 +41,6 @@
 import Sortable from 'sortablejs'
 import TableRow from './TableRow.vue'
 import MeasureCell from './MeasureCell.vue'
-import { toCssSize } from '../../../utils/common'
 
 export default {
   name: 'TableBody',
@@ -73,15 +72,6 @@ export default {
   computed: {
     emptyText() {
       return this.tableContext.data.emptyText || 'Không có dữ liệu'
-    },
-
-    minHeight: function () {
-      return this.tableContext.layout.height
-    },
-
-    emptyStyle() {
-      const { rowHeight } = this.tableContext.layout
-      return { minHeight: `calc(${toCssSize(this.minHeight)} - ${toCssSize(rowHeight)})` }
     }
   },
   beforeUnmount: function () {

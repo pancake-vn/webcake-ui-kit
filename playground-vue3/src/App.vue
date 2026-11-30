@@ -1087,8 +1087,9 @@
           :emptyText="'sjdfljskdfljs'"
           enableFixedLeft
           :columns="tableV2Columns"
-          :data-source="tableV2Data"
+          :data-source="[]"
           :scroll="{ x: 1200, y: 500 }"
+          :height="500"
           :rowSelection="rowSelection"
           :rowDraggable="rowDraggable"
           :custom-row="tableV2CustomRow"
@@ -1097,28 +1098,9 @@
           children-field="children"
           default-expand-all
         >
-          <!-- <template #selectionHeader>
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                justify-content: space-between;
-                width: 100%;
-                height: 100%;
-              "
-            >
-              <WkTag
-                :label="'Đã chọn'"
-                type="outline"
-                closable
-                @close="selectedRowKeys = []"
-                size="lg"
-                :counter="selectedRowKeys.length"
-              />
-              <WkButton size="sm" variant="outline">llllllllllll</WkButton>
-            </div>
-          </template> -->
+          <template #empty>
+            <div>aaaaa</div>
+          </template>
           <template #bodyCell="{ column, text, record }">
             <template v-if="column.dataIndex === 'name'">
               <div style="display: flex; align-items: center; gap: 8px">
