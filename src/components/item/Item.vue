@@ -32,7 +32,7 @@
     <div v-if="showCheckboxSuffix" class="ui-item-checkbox--container">
       <Checkbox :checked="checked" />
     </div>
-    <div v-if="$slots.prefix" class="ui-item--suffix">
+    <div v-if="$slots.suffix" class="ui-item--suffix">
       <slot name="suffix"></slot>
     </div>
   </div>

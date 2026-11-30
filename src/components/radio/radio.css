@@ -13,7 +13,7 @@
 
   position: relative;
   display: inline-flex;
-  align-items: start;
+  align-items: center;
   gap: var(--label-gap);
   cursor: pointer;
   user-select: none;

@@ -202,12 +202,21 @@
 }
 
 /* Empty */
-.ui-table__wrapper ::v-deep .ui-table__body > tr > td:has(.ui-table__row-empty):hover {
+/* Hàng/ô chỉ là "mỏ neo" cho slot empty (absolute), không được chiếm chiều cao */
+.ui-table__wrapper ::v-deep .ui-table__body .ui-table__row--empty {
+  height: 0;
+}
+
+.ui-table__wrapper ::v-deep .ui-table__body > tr > td.ui-table__cell-empty,
+.ui-table__wrapper ::v-deep .ui-table__body > .ui-table__row--empty:hover > td.ui-table__cell-empty {
+  padding: 0;
+  border-bottom: none;
   background: transparent;
 }
 
 .ui-table__wrapper ::v-deep .ui-table__row-empty {
-  min-height: 300px;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -255,6 +264,15 @@
   border-top: 2px solid transparent;
   border-bottom: 1px solid transparent;
   background-clip: content-box;
+}
+
+/* Empty: content là containing block của .ui-table__row-empty, chừa lại chiều cao header phía trên */
+.ui-table__content--empty {
+  position: relative;
+}
+
+.ui-table__wrapper ::v-deep .ui-table__content--empty .ui-table__row-empty {
+  inset: var(--ui-table-header-height, 40px) 0 0 0;
 }
 
 .ui-table__content::-webkit-scrollbar {
