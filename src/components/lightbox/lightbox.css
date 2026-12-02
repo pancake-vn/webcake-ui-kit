@@ -1,0 +1,267 @@
+/* ── root / shell ─────────────────────────────────────────────────────── */
+.ui-lightbox-root {
+  position: fixed;
+  inset: 0;
+}
+
+.ui-lightbox {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xl) 80px;
+  outline: none;
+}
+
+.ui-lightbox__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── close button ─────────────────────────────────────────────────────── */
+.ui-lightbox__close {
+  position: absolute;
+  top: var(--spacing-sm);
+  right: var(--spacing-sm);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xs);
+  border: none;
+  border-radius: var(--rounded-xl);
+  background: transparent;
+  color: var(--inverse-fg);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ui-lightbox__close:hover {
+  background: var(--color-white-alpha-5);
+}
+
+.ui-lightbox__close:focus-visible {
+  outline: none;
+  background: var(--color-white-alpha-5);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* ── prev / next ──────────────────────────────────────────────────────── */
+.ui-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.ui-lightbox__nav--prev {
+  left: var(--spacing-xl);
+}
+
+.ui-lightbox__nav--next {
+  right: var(--spacing-xl);
+}
+
+/* ── content ──────────────────────────────────────────────────────────── */
+.ui-lightbox__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.ui-lightbox__stage {
+  position: relative;
+  flex: 1 0 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.ui-lightbox__slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.ui-lightbox__media {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius);
+  user-select: none;
+}
+
+.ui-lightbox__media--video {
+  width: 100%;
+  height: 100%;
+  background: var(--color-black-alpha-60);
+}
+
+/* ── thumbnav ─────────────────────────────────────────────────────────── */
+.ui-lightbox__thumbnav {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-xs);
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+  pointer-events: auto;
+}
+
+.ui-lightbox__thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  background: var(--secondary-bg);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.ui-lightbox__thumb:hover,
+.ui-lightbox__thumb--active {
+  opacity: 1;
+}
+
+.ui-lightbox__thumb:focus-visible {
+  outline: none;
+  opacity: 1;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.ui-lightbox__thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-lightbox__thumb-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--inverse-fg);
+  background: var(--backdrop);
+}
+
+/* ── mobile ───────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .ui-lightbox {
+    padding: 56px var(--spacing-md) var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+
+  .ui-lightbox__nav--prev {
+    left: var(--spacing-xs);
+  }
+
+  .ui-lightbox__nav--next {
+    right: var(--spacing-xs);
+  }
+}
+
+/* ── overlay open / close ─────────────────────────────────────────────── */
+.ui-lightbox-overlay-enter-active,
+.ui-lightbox-overlay-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.ui-lightbox-overlay-enter,
+.ui-lightbox-overlay-enter-from,
+.ui-lightbox-overlay-leave-to {
+  opacity: 0;
+}
+
+/* ── item transitions (enter + leave overlap; slides are absolute) ───── */
+.ui-lightbox-fade-enter-active,
+.ui-lightbox-fade-leave-active,
+.ui-lightbox-scale-enter-active,
+.ui-lightbox-scale-leave-active,
+.ui-lightbox-slide-next-enter-active,
+.ui-lightbox-slide-next-leave-active,
+.ui-lightbox-slide-prev-enter-active,
+.ui-lightbox-slide-prev-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* fade */
+.ui-lightbox-fade-enter,
+.ui-lightbox-fade-enter-from,
+.ui-lightbox-fade-leave-to {
+  opacity: 0;
+}
+
+/* scale */
+.ui-lightbox-scale-enter,
+.ui-lightbox-scale-enter-from {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.ui-lightbox-scale-leave-to {
+  opacity: 0;
+  transform: scale(1.1);
+}
+
+/* slide → next: new item comes from the right */
+.ui-lightbox-slide-next-enter,
+.ui-lightbox-slide-next-enter-from {
+  transform: translateX(100%);
+}
+
+.ui-lightbox-slide-next-leave-to {
+  transform: translateX(-100%);
+}
+
+/* slide → prev: new item comes from the left */
+.ui-lightbox-slide-prev-enter,
+.ui-lightbox-slide-prev-enter-from {
+  transform: translateX(-100%);
+}
+
+.ui-lightbox-slide-prev-leave-to {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-lightbox-fade-enter-active,
+  .ui-lightbox-fade-leave-active,
+  .ui-lightbox-scale-enter-active,
+  .ui-lightbox-scale-leave-active,
+  .ui-lightbox-slide-next-enter-active,
+  .ui-lightbox-slide-next-leave-active,
+  .ui-lightbox-slide-prev-enter-active,
+  .ui-lightbox-slide-prev-leave-active,
+  .ui-lightbox-overlay-enter-active,
+  .ui-lightbox-overlay-leave-active {
+    transition: none;
+  }
+}

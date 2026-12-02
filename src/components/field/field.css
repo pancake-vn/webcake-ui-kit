@@ -32,7 +32,9 @@
   font-weight: var(--paragraph-medium-font-weight);
   color: var(--primary-fg);
 }
-.ui-field--required .ui-field__label {
+/* Required: label text stays default; only the trailing asterisk is red. */
+.ui-field--required .ui-field__label::after {
+  content: ' *';
   color: var(--destructive-text);
 }
 

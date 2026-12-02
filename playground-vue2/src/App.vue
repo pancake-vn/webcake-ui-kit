@@ -1112,6 +1112,30 @@
           </WkInputGroup>
         </div>
       </section>
+      <section class="section">
+        <h2>Lightbox</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <div v-for="anim in lightboxAnimations" :key="anim" style="display: flex; gap: 8px">
+            <WkButton
+              v-for="nav in lightboxNavs"
+              :key="anim + nav.key"
+              variant="outline"
+              @click="openLightbox(anim, nav.value)"
+            >
+              {{ anim }} · {{ nav.key }}
+            </WkButton>
+          </div>
+        </div>
+        <p style="margin-top: 8px">Last index-change: {{ lightboxLastIndex }}</p>
+        <WkLightbox
+          v-model="lightboxOpen"
+          :items="lightboxItems"
+          :animation="lightboxAnimation"
+          :navigation="lightboxNavigation"
+          loop
+          @index-change="lightboxLastIndex = $event"
+        />
+      </section>
     </div>
   </div>
 </template>
@@ -1134,6 +1158,26 @@ export default {
   data() {
     const _now = new Date()
     return {
+      lightboxOpen: false,
+      lightboxAnimation: 'slide',
+      lightboxNavigation: 'button_nav',
+      lightboxLastIndex: null,
+      lightboxAnimations: ['slide', 'fade', 'scale'],
+      lightboxNavs: [
+        { key: 'button_nav', value: 'button_nav' },
+        { key: 'thumb_nav', value: 'thumb_nav' },
+        { key: 'both', value: ['button_nav', 'thumb_nav'] }
+      ],
+      lightboxItems: [
+        { src: 'https://picsum.photos/seed/webcake-tree/900/1200', alt: 'Tree' },
+        { src: 'https://picsum.photos/seed/webcake-lake/1600/900', alt: 'Lake' },
+        {
+          type: 'video',
+          src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+          poster: 'https://picsum.photos/seed/webcake-flower/1200/800'
+        },
+        { src: 'https://picsum.photos/seed/webcake-hill/1200/800', alt: 'Hill' }
+      ],
       sidebarActiveKey: '1',
       selectV2: '',
       stSingle: null,
@@ -2155,6 +2199,11 @@ export default {
     }
   },
   methods: {
+    openLightbox(anim, nav) {
+      this.lightboxAnimation = anim
+      this.lightboxNavigation = nav
+      this.lightboxOpen = true
+    },
     // Fake API for the AI image dialogs — the consumer app calls its real endpoint here.
     aiGenerate(payload) {
       this.aiLog.unshift('generate ' + JSON.stringify(payload))

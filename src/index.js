@@ -27,6 +27,7 @@ export { default as WkInputGroup } from './components/input-group/InputGroup.vue
 export { default as WkInputGroupAddon } from './components/input-group-addon/InputGroupAddon.vue'
 export { default as WkItem } from './components/item/Item.vue'
 export { default as WkInputNumber } from './components/input-number/InputNumber.vue'
+export { default as WkLightbox } from './components/lightbox/Lightbox.vue'
 export { default as WkMenu } from './components/menu/Menu.vue'
 export { default as WkMenuItem } from './components/menuitem/MenuItem.vue'
 export { default as WkPagination } from './components/pagination/Pagination.vue'
