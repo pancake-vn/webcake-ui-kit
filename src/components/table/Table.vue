@@ -148,6 +148,10 @@ export default {
 
     draggableInput: function () {
       return this.rowDraggable
+    },
+
+    checkboxPropsInput: function () {
+      return { display: this.tableCtx.data.display, rowSelection: this.rowSelection }
     }
   },
 
@@ -282,6 +286,13 @@ export default {
       }
     },
 
+    checkboxPropsInput: {
+      immediate: true,
+      handler: function (v) {
+        this.tableCtx.selection.checkboxPropsMap = this.buildCheckboxPropsMap(v.display, v.rowSelection)
+      }
+    },
+
     draggableInput: {
       immediate: true,
       deep: true,
@@ -307,6 +318,32 @@ export default {
   },
 
   methods: {
+    buildCheckboxPropsMap: function (display, rs) {
+      var map = new Map()
+      var getProps = rs && rs.getCheckboxProps
+      if (typeof getProps !== 'function') return map
+      var rowKey = this.rowKey
+      for (var i = 0; i < display.length; i++) {
+        var record = display[i]
+        var props = Object.assign({}, getProps(record) || {})
+        if (
+          (props.checked !== undefined || props.defaultChecked !== undefined) &&
+          typeof process !== 'undefined' &&
+          process.env &&
+          process.env.NODE_ENV !== 'production'
+        ) {
+          console.warn(
+            '[Table] rowSelection.getCheckboxProps: `checked`/`defaultChecked` bị bỏ qua, hãy dùng `selectedRowKeys` để điều khiển trạng thái chọn.'
+          )
+        }
+        delete props.checked
+        delete props.defaultChecked
+        delete props.modelValue
+        map.set(record[rowKey], props)
+      }
+      return map
+    },
+
     handleSort: function (columnKey, order) {
       this.tableCtx.sort.columnKey = columnKey
       this.tableCtx.sort.order = order
@@ -319,10 +356,19 @@ export default {
       var display = this.tableCtx.data.display
       var rowKey = this.tableCtx.layout.rowKey
       var rs = this.rowSelection || {}
+      var propsMap = this.tableCtx.selection.checkboxPropsMap
 
       // Cascade check for tree tables when checkStrictly === false
       if (this.childrenField && rs.checkStrictly === false && meta && meta.type === 'row') {
-        var descKeys = collectDescendantKeys(this.dataSource, this.rowKey, this.childrenField, meta.record[rowKey])
+        var descKeys = collectDescendantKeys(
+          this.dataSource,
+          this.rowKey,
+          this.childrenField,
+          meta.record[rowKey]
+        ).filter(function (k) {
+          var p = propsMap.get(k)
+          return !(p && p.disabled)
+        })
         if (descKeys.length > 0) {
           if (meta.selected) {
             var combined = keys.slice()
@@ -350,14 +396,14 @@ export default {
         if (rs.onSelect) rs.onSelect(meta.record, meta.selected, selectedRows, meta.nativeEvent)
       } else if (meta.type === 'all') {
         var addedRows = display.filter(function (r) {
-          return prevKeys.indexOf(r[rowKey]) === -1
+          return prevKeys.indexOf(r[rowKey]) === -1 && keys.indexOf(r[rowKey]) !== -1
         })
         if (rs.onSelectAll) rs.onSelectAll(true, selectedRows, addedRows)
       } else if (meta.type === 'none') {
         var removedRows = display.filter(function (r) {
-          return prevKeys.indexOf(r[rowKey]) !== -1
+          return prevKeys.indexOf(r[rowKey]) !== -1 && keys.indexOf(r[rowKey]) === -1
         })
-        if (rs.onSelectAll) rs.onSelectAll(false, [], removedRows)
+        if (rs.onSelectAll) rs.onSelectAll(false, selectedRows, removedRows)
         if (rs.onSelectNone) rs.onSelectNone()
       }
     },
