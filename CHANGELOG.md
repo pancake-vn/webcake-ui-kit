@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.6] - 2026-12-02
+
+### Added
+- `WkTable` row selection now supports `rowSelection.getCheckboxProps` returning `disabled` to prevent individual rows from being selected; the header's select-all checkbox and state now exclude disabled rows.
+
+### Changed
+- `WkMessage` no longer caps its width at 480px.
+
+### Fixed
+- `WkTable`'s `onSelectAll` callback now reports the correct remaining selected rows and added/removed rows when rows are disabled from selection.
+- `WkTable` empty state now fills the full height of its container instead of leaving extra space below the header.
+
 ## [1.6.5] - 2026-12-01
 
 ### Fixed
