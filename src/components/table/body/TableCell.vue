@@ -11,7 +11,7 @@
     :style="cellStyle"
   >
     <div v-if="isSelectionCol" class="wrapper-option">
-      <Checkbox :checked="isSelected" :model-value="isSelected" @change="onToggle" />
+      <Checkbox v-bind="checkboxProps" :checked="isSelected" :model-value="isSelected" @change="onToggle" />
     </div>
 
     <div v-else-if="isDraggableCol" class="wrapper-option">
@@ -119,6 +119,10 @@ export default {
       var key = this.record[this.tableContext.layout.rowKey]
       return this.tableContext.selection.selectedRowKeys.indexOf(key) !== -1
     },
+    checkboxProps: function () {
+      var key = this.record[this.tableContext.layout.rowKey]
+      return this.tableContext.selection.checkboxPropsMap.get(key) || {}
+    },
     cellStyle: function () {
       const res = { textAlign: this.column.align }
       if (this.column.fixed) {
@@ -134,6 +138,7 @@ export default {
   },
   methods: {
     onToggle: function (checked, nativeEvent) {
+      if (this.checkboxProps.disabled) return
       const key = this.record[this.tableContext.layout.rowKey]
       const keys = [...this.tableContext.selection.selectedRowKeys]
       const idx = keys.indexOf(key)

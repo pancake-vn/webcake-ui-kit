@@ -11,7 +11,12 @@
     :style="cellStyle"
   >
     <div v-if="isSelectionCol && !isHideSelectAll" class="wrapper-option">
-      <Checkbox :checked="hasChecked" @change="onCheckAll" :iconType="isCheckAll ? 'default' : 'minus'" />
+      <Checkbox
+        :checked="hasChecked"
+        :disabled="isDisplayEmpty || allDisabled"
+        @change="onCheckAll"
+        :iconType="isCheckAll ? 'default' : 'minus'"
+      />
     </div>
 
     <span v-else :class="[column.ellipsis && 'ui-table__header-cell--ellipsis']">{{ column.title }}</span>
@@ -41,13 +46,42 @@ export default {
     isSelectionCol: function () {
       return this.column.type === SELECTION_COLUMN
     },
+    isDisplayEmpty: function () {
+      return this.tableContext.data.display.length === 0
+    },
+    allKeys: function () {
+      var key = this.tableContext.layout.rowKey
+      return this.tableContext.data.display.map(function (r) {
+        return r[key]
+      })
+    },
+    enabledKeys: function () {
+      var map = this.tableContext.selection.checkboxPropsMap
+      return this.allKeys.filter(function (k) {
+        var p = map.get(k)
+        return !(p && p.disabled)
+      })
+    },
+    allDisabled: function () {
+      return this.allKeys.length > 0 && this.enabledKeys.length === 0
+    },
+    targetKeys: function () {
+      return this.allDisabled ? this.allKeys : this.enabledKeys
+    },
     hasChecked: function () {
-      return this.tableContext.selection.selectedRowKeys.length > 0
+      var selected = this.tableContext.selection.selectedRowKeys
+      return this.targetKeys.some(function (k) {
+        return selected.indexOf(k) !== -1
+      })
     },
     isCheckAll: function () {
-      var keys = this.tableContext.selection.selectedRowKeys
-      var display = this.tableContext.data.display
-      return display.length > 0 && keys.length === display.length
+      var selected = this.tableContext.selection.selectedRowKeys
+      return (
+        this.targetKeys.length > 0 &&
+        this.targetKeys.every(function (k) {
+          return selected.indexOf(k) !== -1
+        })
+      )
     },
     isLastFixedLeft: function () {
       if (this.column.fixed !== 'left') return false
@@ -81,15 +115,21 @@ export default {
   },
   methods: {
     onCheckAll: function () {
-      const key = this.tableContext.layout.rowKey
-      const allKeys = this.tableContext.data.display.map(function (r) {
-        return r[key]
-      })
+      if (this.allDisabled) return
+      const enabledKeys = this.enabledKeys
+      const current = this.tableContext.selection.selectedRowKeys
 
       if (this.isCheckAll) {
-        this.tableContext.actions.select([], { type: 'none', selected: false })
+        const keys = current.filter(function (k) {
+          return enabledKeys.indexOf(k) === -1
+        })
+        this.tableContext.actions.select(keys, { type: 'none', selected: false })
       } else {
-        this.tableContext.actions.select(allKeys, { type: 'all', selected: true })
+        const keys = current.slice()
+        for (let i = 0; i < enabledKeys.length; i++) {
+          if (keys.indexOf(enabledKeys[i]) === -1) keys.push(enabledKeys[i])
+        }
+        this.tableContext.actions.select(keys, { type: 'all', selected: true })
       }
     }
   }

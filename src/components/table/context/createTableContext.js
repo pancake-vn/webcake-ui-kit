@@ -43,6 +43,7 @@ export function createTableContext() {
       columnWidth: 0,
       type: '',
       checkAll: false,
+      checkboxPropsMap: new Map(),
       onChange: (_selectedRowKeys, _selectedRows) => {},
       onSelect: (_ecord, _selected, _selectedRows, _nativeEvent) => {},
       onSelectAll: (_selected, _selectedRows, _changeRows) => {},

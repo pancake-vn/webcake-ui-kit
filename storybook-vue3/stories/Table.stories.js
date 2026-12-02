@@ -63,6 +63,7 @@ Advanced data table (v2). Compared with \`WkTable\`, it adds:
   hideSelectAll: false,            // hide the header "select all" checkbox
   columnWidth:   36,               // px width of the selection column
   type: 'checkbox',                // 'checkbox' (default) | 'radio'
+  getCheckboxProps: (record) => ({ disabled: false, name: '' }), // per-row checkbox props (disabled, name, ...)
 }
 \`\`\`
 
@@ -169,11 +170,11 @@ export const EmptyState = () => ({
     <div style="padding: 24px; max-width: 960px; display: flex; flex-direction: column; gap: 32px;">
       <div>
         <p style="margin: 0 0 10px; font-size: 13px; font-weight: 500; color: #6b7280;">Default empty</p>
-        <WkTable :columns="columns" :data-source="[]" />
+        <WkTable :columns="columns" :data-source="[]" :height="500" />
       </div>
       <div>
         <p style="margin: 0 0 10px; font-size: 13px; font-weight: 500; color: #6b7280;">Custom emptyText</p>
-        <WkTable :columns="columns" :data-source="[]" empty-text="Không có dữ liệu phù hợp" />
+        <WkTable :columns="columns" :data-source="[]" empty-text="Không có dữ liệu phù hợp" :height="500" />
       </div>
     </div>
   `
@@ -246,6 +247,123 @@ rowSelection: {
 }
 \`\`\`
       `.trim()
+    }
+  }
+}
+
+export const WithDisabledRows = () => ({
+  components: { WkTable },
+  data() {
+    return {
+      columns: COLUMNS,
+      data: DATA,
+      selectedKeys: ['2']
+    }
+  },
+  computed: {
+    rowSelection() {
+      const self = this
+      return {
+        selectedRowKeys: self.selectedKeys,
+        onChange(keys) {
+          self.selectedKeys = keys
+        },
+        getCheckboxProps(record) {
+          return {
+            disabled: record.key === '3',
+            name: 'user-' + record.key
+          }
+        }
+      }
+    }
+  },
+  template: `
+    <div style="padding: 24px; max-width: 960px; display: flex; flex-direction: column; gap: 12px;">
+      <p style="margin: 0; font-size: 13px; color: #6b7280;">
+        Bob (pre-selected) and Carol (Inactive) are disabled. Select All only touches enabled rows,
+        Unselect All keeps Bob selected.
+        Selected: <strong>{{ selectedKeys.join(', ') || 'none' }}</strong>
+      </p>
+      <WkTable :columns="columns" :data-source="data" :row-selection="rowSelection" />
+    </div>
+  `
+})
+WithDisabledRows.parameters = {
+  docs: {
+    description: {
+      story: `
+\`rowSelection.getCheckboxProps(record)\` returns props forwarded to each row checkbox (\`disabled\`, \`name\`, any native attr). It is called once per displayed row.
+
+\`checked\` / \`defaultChecked\` / \`modelValue\` are ignored — selection state is always driven by \`selectedRowKeys\`.
+
+\`\`\`js
+rowSelection: {
+  selectedRowKeys,
+  onChange: (keys) => { selectedKeys = keys },
+  getCheckboxProps: (record) => ({
+    disabled: record.status === 'Inactive',
+    name: 'user-' + record.key,
+  }),
+}
+\`\`\`
+
+- Header **Select All** adds only enabled rows and keeps already-selected disabled rows.
+- Header **Unselect All** removes only enabled rows; selected disabled rows stay selected.
+- The header checkbox shows the minus state when only some enabled rows are selected.
+      `.trim()
+    }
+  }
+}
+
+export const AllRowsDisabled = () => ({
+  components: { WkTable },
+  data() {
+    return {
+      columns: COLUMNS,
+      data: DATA,
+      selectedKeys: ['1', '2', '3', '4', '5']
+    }
+  },
+  computed: {
+    rowSelection() {
+      const self = this
+      return {
+        selectedRowKeys: self.selectedKeys,
+        onChange(keys) {
+          self.selectedKeys = keys
+        },
+        getCheckboxProps() {
+          return { disabled: true }
+        }
+      }
+    }
+  },
+  template: `
+    <div style="padding: 24px; max-width: 960px; display: flex; flex-direction: column; gap: 32px;">
+      <div>
+        <p style="margin: 0 0 10px; font-size: 13px; font-weight: 500; color: #6b7280;">
+          All rows disabled and pre-selected — header is disabled and shows checked
+        </p>
+        <WkTable :columns="columns" :data-source="data" :row-selection="rowSelection" />
+      </div>
+      <div>
+        <p style="margin: 0 0 10px; font-size: 13px; font-weight: 500; color: #6b7280;">
+          All rows disabled, none selected — header is disabled and unchecked
+        </p>
+        <WkTable
+          :columns="columns"
+          :data-source="data"
+          :row-selection="{ selectedRowKeys: [], getCheckboxProps: () => ({ disabled: true }) }"
+        />
+      </div>
+    </div>
+  `
+})
+AllRowsDisabled.parameters = {
+  docs: {
+    description: {
+      story:
+        'When every row is disabled the header checkbox is disabled too. Its checked state reflects the full `display` list, so pre-selected disabled rows are still shown correctly.'
     }
   }
 }
@@ -649,7 +767,7 @@ export const Matrix = () => ({
       </div>
       <div>
         <p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #9ca3af;">Empty state</p>
-        <WkTable :columns="columns" :data-source="[]" />
+        <WkTable :columns="columns" :data-source="[]" :height="400" />
       </div>
     </div>
   `
@@ -827,6 +945,56 @@ rowSelection: {
 }
 // :check-strictly="false"  ← cascade to children
 \`\`\`
+      `.trim()
+    }
+  }
+}
+
+export const TreeTableWithDisabledChildren = () => ({
+  components: { WkTable },
+  data() {
+    return { columns: COLUMNS, data: TREE_DATA, selectedKeys: ['1-2'] }
+  },
+  computed: {
+    rowSelection() {
+      const self = this
+      return {
+        selectedRowKeys: self.selectedKeys,
+        onChange(keys) {
+          self.selectedKeys = keys
+        },
+        checkStrictly: false,
+        getCheckboxProps(record) {
+          return { disabled: record.key === '1-2' || record.key === '2-2' }
+        }
+      }
+    }
+  },
+  template: `
+    <div style="padding: 24px; max-width: 960px; display: flex; flex-direction: column; gap: 12px;">
+      <p style="margin: 0; font-size: 13px; color: #6b7280;">
+        Carol (1-2, pre-selected) and Eva (2-2) are disabled. Checking / unchecking a parent cascades
+        to descendants but skips disabled ones.
+        Selected: <strong>{{ selectedKeys.join(', ') || 'none' }}</strong>
+      </p>
+      <WkTable
+        :columns="columns"
+        :data-source="data"
+        row-key="key"
+        children-field="children"
+        :default-expand-all="true"
+        :row-selection="rowSelection"
+      />
+    </div>
+  `
+})
+TreeTableWithDisabledChildren.parameters = {
+  docs: {
+    description: {
+      story: `
+Tree cascade (\`rowSelection.checkStrictly: false\`) combined with \`getCheckboxProps\`: descendants with \`disabled: true\` are neither checked nor unchecked when their parent toggles.
+
+Note: \`getCheckboxProps\` is evaluated for displayed rows only, so children of a collapsed node are treated as enabled by the cascade.
       `.trim()
     }
   }

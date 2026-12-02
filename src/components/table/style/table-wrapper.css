@@ -269,6 +269,7 @@
 /* Empty: content là containing block của .ui-table__row-empty, chừa lại chiều cao header phía trên */
 .ui-table__content--empty {
   position: relative;
+  height: 100%;
 }
 
 .ui-table__wrapper ::v-deep .ui-table__content--empty .ui-table__row-empty {
