@@ -1,6 +1,6 @@
 {
   "name": "webcake-ui-kit",
-  "version": "1.6.6",
+  "version": "1.6.7",
   "description": "UI Kit for Vue 2 && 3 - Pure Options API",
   "main": "src/index.js",
   "module": "src/index.js",
@@ -45,6 +45,7 @@
     "./WkInputGroupAddon": "./src/components/input-group-addon/InputGroupAddon.vue",
     "./WkInputNumber": "./src/components/input-number/InputNumber.vue",
     "./WkItem": "./src/components/item/Item.vue",
+    "./WkLightbox": "./src/components/lightbox/Lightbox.vue",
     "./WkMenu": "./src/components/menu/Menu.vue",
     "./WkMenuItem": "./src/components/menuitem/MenuItem.vue",
     "./WkPagination": "./src/components/pagination/Pagination.vue",

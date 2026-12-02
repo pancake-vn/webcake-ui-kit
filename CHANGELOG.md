@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.7] - 2026-12-02
+
+### Added
+- `WkLightbox` component is now available for viewing images and videos in a full-screen overlay with slide/fade/scale transitions, button and thumbnail navigation, looping, keyboard control, and swipe gestures.
+- `WkField` accepts a new `showMessageIcon` prop to hide the help/error message icon.
+
+### Changed
+- `WkField` required indicator now colors only the trailing asterisk instead of the entire label text.
+
 ## [1.6.6] - 2026-12-02
 
 ### Added
