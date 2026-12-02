@@ -20,7 +20,7 @@
         <slot></slot>
       </div>
       <div v-if="hasMessage" class="ui-field__message">
-        <span class="ui-field__message-icon" aria-hidden="true">
+        <span v-if="showMessageIcon" class="ui-field__message-icon" aria-hidden="true">
           <slot name="message-icon">
             <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3" />
@@ -50,6 +50,7 @@ export default {
     required: { type: Boolean, default: false },
     helpText: { type: String, default: '' },
     errorText: { type: String, default: '' },
+    showMessageIcon: { type: Boolean, default: true },
     labelWidth: { type: [String, Number], default: '120px' },
     align: {
       type: String,
