@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.8] - 2026-12-03
+
+### Changed
+- `WkDatePicker` and `WkRangePicker` panels now have their own card background, border, rounded corners, and shadow instead of relying on `WkMenu`'s styling.
+- `WkDropdown` menu now has its own card background, border, rounded corners, and shadow instead of relying on `WkMenu`'s styling.
+- `WkHoverCard` now has a border, rounded corners, and shadow in addition to its existing card background.
+- `WkPopover` panel now renders as a styled card with background, border, rounded corners, and shadow instead of an unstyled wrapper.
+- `WkMenu` no longer applies its own card background, border, rounded corners, or shadow, since those are now owned by each consuming component.
+
 ## [1.6.7] - 2026-12-02
 
 ### Added
