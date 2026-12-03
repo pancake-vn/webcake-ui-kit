@@ -13,10 +13,6 @@
 
 .ui-menu {
   position: fixed;
-  background: var(--card);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--rounded-xl);
-  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   outline: none;
@@ -28,7 +24,6 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  border-radius: var(--rounded-lg);
 }
 
 .ui-menu__content::-webkit-scrollbar {

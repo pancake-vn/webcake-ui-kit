@@ -1,5 +1,11 @@
 .ui-dp-picker-panel-wrapper {
   display: flex;
+  background: var(--card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--rounded-xl);
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .ui-dp-picker-content {
