@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.9] - 2026-12-06
+
+### Changed
+- `WkSelect` and `WkSelectTree` dropdown panels now have their own card background, border, rounded corners, and shadow, wrapping the content header, option list, and content footer in a single styled container.
+- `WkField` help/error message now renders its default icon as a `WkiCircleQuestionMark` icon sized at 14px instead of an inline SVG, and its message text now uses the mini paragraph size tokens instead of the small ones.
+- `WkTag`'s `lg` size now uses a smaller vertical padding and the mini paragraph font-size/line-height tokens instead of the small ones.
+
 ## [1.6.8] - 2026-12-03
 
 ### Changed
