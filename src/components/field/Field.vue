@@ -22,11 +22,7 @@
       <div v-if="hasMessage" class="ui-field__message">
         <span v-if="showMessageIcon" class="ui-field__message-icon" aria-hidden="true">
           <slot name="message-icon">
-            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3" />
-              <path d="M8 7.25v3.75" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-              <circle cx="8" cy="5.25" r="0.75" fill="currentColor" />
-            </svg>
+            <WkiCircleQuestionMark :size="14" />
           </slot>
         </span>
         <span class="ui-field__message-text">
@@ -38,8 +34,12 @@
 </template>
 
 <script>
+import { WkiCircleQuestionMark } from '../../icons'
 export default {
   name: 'Field',
+  components: {
+    WkiCircleQuestionMark
+  },
   props: {
     layout: {
       type: String,

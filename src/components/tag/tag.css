@@ -50,10 +50,10 @@
 }
 
 .ui-tag--lg {
-  padding: var(--spacing-2xs) var(--spacing-xs);
+  padding: var(--spacing-6) var(--spacing-xs);
   border-radius: var(--radius);
-  font-size: var(--paragraph-small-font-size);
-  line-height: var(--paragraph-small-line-height);
+  font-size: var(--paragraph-mini-font-size);
+  line-height: var(--paragraph-mini-line-height);
   height: 28px;
 }
 
