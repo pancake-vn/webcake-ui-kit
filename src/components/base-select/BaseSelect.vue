@@ -90,25 +90,23 @@
       </div>
     </template>
 
-    <div class="ui-base-select__panel">
-      <slot name="contentHeader"></slot>
-      <component
-        v-if="optionList && !isEmpty"
-        :is="optionList"
-        :optionSize="optionSize"
-        :showTooltip="showTooltip"
-        :listHeight="listHeight"
-        :showChecked="showChecked"
+    <slot name="contentHeader"></slot>
+    <component
+      v-if="optionList && !isEmpty"
+      :is="optionList"
+      :optionSize="optionSize"
+      :showTooltip="showTooltip"
+      :listHeight="listHeight"
+      :showChecked="showChecked"
+    />
+    <div class="ui-base-select__empty" v-else>
+      <img
+        src="https://content.pancake.vn/web-media-262/2e/2a/0c/96/c2b58ae9f06c4dc2a3b83016e56d5b4132ff40637862ba23435e43a0-w:224-h:224-l:3927-t:image/png.png"
+        alt=""
       />
-      <div class="ui-base-select__empty" v-else>
-        <img
-          src="https://content.pancake.vn/web-media-262/2e/2a/0c/96/c2b58ae9f06c4dc2a3b83016e56d5b4132ff40637862ba23435e43a0-w:224-h:224-l:3927-t:image/png.png"
-          alt=""
-        />
-        <span>{{ emptyText }}</span>
-      </div>
-      <slot name="contentFooter"></slot>
+      <span>{{ emptyText }}</span>
     </div>
+    <slot name="contentFooter"></slot>
   </Menu>
 </template>
 

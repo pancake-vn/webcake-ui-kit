@@ -15,6 +15,7 @@
   gap: var(--spacing-3xs);
   overflow-y: auto;
   min-height: 0;
+  width: 100%;
 }
 
 .ui-dropdown-items__list::-webkit-scrollbar {

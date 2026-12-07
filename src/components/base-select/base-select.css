@@ -310,14 +310,3 @@
   line-height: 1.4;
   color: var(--muted-fg);
 }
-
-.ui-base-select__panel {
-  display: flex;
-  flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--rounded-xl);
-  box-shadow: var(--shadow-md);
-  box-sizing: border-box;
-  overflow: hidden;
-}
