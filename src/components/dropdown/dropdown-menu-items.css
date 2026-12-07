@@ -1,12 +1,6 @@
 .ui-dropdown-items {
   display: flex;
   flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--rounded-xl);
-  box-shadow: var(--shadow-md);
-  box-sizing: border-box;
-  overflow: hidden;
 }
 
 .ui-dropdown-items--tree {
@@ -21,6 +15,7 @@
   gap: var(--spacing-3xs);
   overflow-y: auto;
   min-height: 0;
+  width: 100%;
 }
 
 .ui-dropdown-items__list::-webkit-scrollbar {

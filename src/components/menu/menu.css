@@ -13,17 +13,18 @@
 
 .ui-menu {
   position: fixed;
-  display: flex;
-  flex-direction: column;
   outline: none;
   pointer-events: auto;
-  box-sizing: border-box;
 }
 
 .ui-menu__content {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--rounded-xl);
+  box-shadow: var(--shadow-md);
 }
 
 .ui-menu__content::-webkit-scrollbar {
