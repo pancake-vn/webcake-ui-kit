@@ -29,7 +29,7 @@
       </span>
     </template>
     <div
-      class="ui-popover__panel"
+      style="display: contents"
       @mouseenter="triggerHasHover && handleMouseEnter()"
       @mouseleave="triggerHasHover && handleMouseLeave()"
     >
