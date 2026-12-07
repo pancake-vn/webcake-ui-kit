@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.10] - 2026-12-07
+
+### Changed
+- `WkMenu` content now owns the card background, border, rounded corners, and shadow again, instead of each consuming component (`WkSelect`, `WkSelectTree`, `WkDropdown`, `WkHoverCard`, `WkDatePicker`, `WkRangePicker`, `WkPopover`) styling its own panel.
+- `WkPopover` panel wrapper is now a transparent layout element instead of a styled card, since the card styling moved back to `WkMenu`.
+
+### Fixed
+- `WkSelect` and `WkSelectTree` dropdown panel no longer has a redundant inner wrapper, which was causing the panel's card styling to render incorrectly.
+
 ## [1.6.9] - 2026-12-06
 
 ### Changed
