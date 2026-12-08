@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.11] - 2026-12-08
+
+### Added
+- `WkSelect` and `WkSelectTree` now emit a `tagClick` event when a selected tag inside the control is clicked.
+
+### Fixed
+- `WkTag` click events no longer propagate to parent elements, preventing unintended side effects such as a dropdown closing when a tag is clicked inside `WkSelect` or `WkSelectTree`.
+
 ## [1.6.10] - 2026-12-07
 
 ### Changed
