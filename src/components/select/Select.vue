@@ -9,6 +9,7 @@
     :is-empty="flattenOptions.length === 0"
     @search="onSearch"
     @deselect="handleDeselect"
+    @tagClick="handleTagClick"
     @enterSearch="handleEnterSearch"
     @clear="handleClear"
   >
@@ -56,7 +57,7 @@ export default {
     }
   },
 
-  emits: ['update:value', 'update:modelValue', 'input', 'change'],
+  emits: ['update:value', 'update:modelValue', 'input', 'change', 'tagClick'],
 
   data() {
     return {
@@ -233,6 +234,10 @@ export default {
 
     handleDeselect(value) {
       this.onSelect(value)
+    },
+
+    handleTagClick(item) {
+      this.$emit('tagClick', item)
     },
 
     handleEnterSearch(value) {

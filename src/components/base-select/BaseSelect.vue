@@ -44,6 +44,7 @@
                 type="default"
                 :label="item.label"
                 :closable="!disabled"
+                @click="handleTagClick(item)"
                 @close="handleRemoveTag(item.value)"
               />
             </div>
@@ -349,6 +350,9 @@ export default {
     },
     handleRemoveTag(val) {
       this.$emit('deselect', val)
+    },
+    handleTagClick(item) {
+      this.$emit('tagClick', item)
     },
     focus() {
       if (this.$refs.searchInput) {

@@ -6,7 +6,7 @@
       `ui-tag--${size}`,
       { 'ui-tag--with-icon': hasIcon, 'ui-tag--active': active }
     ]"
-    @click="handleClick"
+    @click.stop="handleClick"
   >
     <span v-if="hasIcon" class="ui-tag__icon"><slot name="icon" /></span>
     <span class="ui-tag__label">
