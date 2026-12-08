@@ -9,6 +9,7 @@
     :isEmpty="flattenNodes.length === 0"
     @search="onSearch"
     @deselect="handleDeselect"
+    @tagClick="handleTagClick"
     @clear="handleClear"
   >
     <template #icon v-if="hasIconSlot()">
@@ -109,7 +110,7 @@ export default {
     }
   },
 
-  emits: ['update:value', 'update:modelValue', 'input', 'change', 'select', 'tree-expand', 'search'],
+  emits: ['update:value', 'update:modelValue', 'input', 'change', 'select', 'tree-expand', 'search', 'tagClick'],
 
   data() {
     return {
@@ -525,6 +526,9 @@ export default {
       } else {
         this.commit(null)
       }
+    },
+    handleTagClick(item) {
+      this.$emit('tagClick', item)
     },
 
     handleClear() {
