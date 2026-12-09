@@ -36,28 +36,30 @@
       <section class="section">
         <h2>Select V2 <WkiSettings :size="16" color="red" /></h2>
         <WkSelect
-          showSearch
+          allowClear
           :value="selectV2"
           @change="handleSelectV2Change"
+          placeholder="Vui lòng nhập tên, mã sản phẩm"
+          size="sm"
+          mode="tags"
           optionSize="sm"
-          :overlayWidth="300"
-          placement="bottom-end"
-          size="xs"
-          class="flsdfsdfsdf"
+          showTooltip
+          class="dslflsdfkdskfsdkf"
+          :options="fonts.map(font => ({ value: font, label: font }))"
         >
-          <WkSelectOption v-for="(option, idx) in fieldOptions" :value="option.value" :key="idx" :label="option.label">
-            <template #prefix>
-              <div>
-                <img
-                  :src="'https://img.magnific.com/free-photo/closeup-scarlet-macaw-from-side-view-scarlet-macaw-closeup-head_488145-3540.jpg?semt=ais_hybrid&w=740&q=80'"
-                  style="width: 16px; height: 16px; object-fit: contain; flex-shrink: 0"
-                />
-              </div>
-            </template>
-            {{ option.label }}
-          </WkSelectOption>
           <template #icon>
-            <WkiSettings :size="16" color="red" />
+            <WkiMinus :size="12" />
+          </template>
+          <template #tag="{ item, tagSize, onRemove, disabled }">
+            <WkTooltip title="12333">
+              <WkTag
+                :size="tagSize"
+                type="default"
+                :label="String(item.label)"
+                :closable="!disabled"
+                @close="onRemove(item.value)"
+              />
+            </WkTooltip>
           </template>
         </WkSelect>
       </section>

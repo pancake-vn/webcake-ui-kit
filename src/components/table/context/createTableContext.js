@@ -23,7 +23,6 @@ export function createTableContext() {
       tableLayout: 'auto',
       scroll: null,
       rowKey: 'key',
-      scrollBarWidth: 0,
       containerWidth: 0,
       columnWidths: new Map(),
       rowHeight: 50,

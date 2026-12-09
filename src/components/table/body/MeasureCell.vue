@@ -29,6 +29,7 @@ export default {
       if (this.colKey === DRAGGABLE_COLUMN || this.colKey === SELECTION_COLUMN) {
         return
       }
+      if (!this.tableContext.data.display.length) return
       this.tableContext.actions.resize(this.colKey, offsetWidth)
     }
   },

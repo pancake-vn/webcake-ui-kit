@@ -622,3 +622,111 @@ describe('WkTable tree cascade with disabled children', () => {
     expect(spies.onChange[0][0]).toEqual(['c2'])
   })
 })
+
+describe('WkTable — overlay scrollbar', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  const flush = async w => {
+    await w.vm.$nextTick()
+    await w.vm.$nextTick()
+  }
+
+  // jsdom không có layout → giả số đo của vùng cuộn
+  const stubScrollMetrics = (el, { client, scroll, pos = 0, axis = 'y' }) => {
+    const state = { pos }
+    const [clientKey, scrollKey, posKey] =
+      axis === 'y' ? ['clientHeight', 'scrollHeight', 'scrollTop'] : ['clientWidth', 'scrollWidth', 'scrollLeft']
+    Object.defineProperty(el, clientKey, { configurable: true, get: () => client })
+    Object.defineProperty(el, scrollKey, { configurable: true, get: () => scroll })
+    Object.defineProperty(el, posKey, {
+      configurable: true,
+      get: () => state.pos,
+      set: v => {
+        state.pos = v
+      }
+    })
+    return state
+  }
+
+  it('renders no overlay scrollbar without scroll prop', () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS } })
+    expect(w.find('.ui-table__scrollbar').exists()).toBe(false)
+    w.unmount && w.unmount()
+  })
+
+  it('renders vertical scrollbar as sibling of body-hold when scroll.y is set', () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS, scroll: { y: 200 } } })
+    const wrapper = w.find('.ui-table__wrapper').element
+    const bodyHold = w.find('.ui-table__body-hold').element
+    const bar = w.find('.ui-table__scrollbar--vertical').element
+    expect(bar.parentElement).toBe(wrapper)
+    expect(bar.parentElement).toBe(bodyHold.parentElement)
+    expect(w.find('.ui-table__scrollbar--horizontal').exists()).toBe(false)
+    // không còn cột/ô giả để bù chiều rộng scrollbar native
+    expect(w.find('.ui-table__scrollbar-cell').exists()).toBe(false)
+    w.unmount && w.unmount()
+  })
+
+  it('renders horizontal scrollbar too when scroll.x is set', () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS, scroll: { x: 800, y: 200 } } })
+    expect(w.find('.ui-table__scrollbar--vertical').exists()).toBe(true)
+    expect(w.find('.ui-table__scrollbar--horizontal').exists()).toBe(true)
+    w.unmount && w.unmount()
+  })
+
+  it('renders horizontal scrollbar for scroll.x only (no scroll.y)', () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS, scroll: { x: 800 } } })
+    expect(w.find('.ui-table__scrollbar--horizontal').exists()).toBe(true)
+    expect(w.find('.ui-table__scrollbar--vertical').exists()).toBe(false)
+    w.unmount && w.unmount()
+  })
+
+  it('shows thumb sized and positioned from scroll metrics, hides when content fits', async () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS, scroll: { y: 200 } } })
+    await flush(w)
+    const body = w.find('.ui-table__body-hold').element
+    const bar = w.find('.ui-table__scrollbar--vertical').element
+    const thumb = w.find('.ui-table__scrollbar-thumb').element
+
+    const state = stubScrollMetrics(body, { client: 100, scroll: 400 })
+    body.dispatchEvent(new Event('scroll'))
+    await w.vm.$nextTick()
+    expect(bar.style.display).not.toBe('none')
+    // thumb = client² / scroll = 25px, ở đầu track
+    expect(thumb.style.height).toBe('25px')
+    expect(thumb.style.transform).toBe('translateY(0px)')
+
+    // cuộn tới cuối → thumb ở cuối track (client - thumb = 75px)
+    state.pos = 300
+    body.dispatchEvent(new Event('scroll'))
+    await w.vm.$nextTick()
+    expect(thumb.style.transform).toBe('translateY(75px)')
+
+    // nội dung vừa khung → ẩn
+    stubScrollMetrics(body, { client: 100, scroll: 100 })
+    body.dispatchEvent(new Event('scroll'))
+    await w.vm.$nextTick()
+    expect(bar.style.display).toBe('none')
+    w.unmount && w.unmount()
+  })
+
+  it('scrolls the body when dragging the thumb', async () => {
+    const w = mount(WkTable, { props: { columns: COLUMNS, dataSource: ROWS, scroll: { y: 200 } } })
+    await flush(w)
+    const body = w.find('.ui-table__body-hold').element
+    const state = stubScrollMetrics(body, { client: 100, scroll: 400 })
+    body.dispatchEvent(new Event('scroll'))
+    await w.vm.$nextTick()
+
+    await w.find('.ui-table__scrollbar-thumb').trigger('pointerdown', { clientY: 0, button: 0 })
+    // ratio = (400 - 100) / (100 - 25) = 4 → kéo 10px = cuộn 40px
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 10 }))
+    expect(state.pos).toBe(40)
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientY: 50 }))
+    expect(state.pos).toBe(40)
+    w.unmount && w.unmount()
+  })
+})

@@ -37,16 +37,17 @@
           </span>
           <div v-if="['multiple', 'tags'].includes(mode)" class="ui-base-select--multiple__values">
             <div v-if="hasValue" class="ui-base-select__tags">
-              <WkTag
-                v-for="item in displayValues"
-                :key="item.value"
-                :size="tagSize"
-                type="default"
-                :label="item.label"
-                :closable="!disabled"
-                @click="handleTagClick(item)"
-                @close="handleRemoveTag(item.value)"
-              />
+              <span v-for="item in displayValues" :key="item.value" class="ui-base-select__tag-item">
+                <slot name="tag" :item="item" :size="tagSize" :disabled="disabled" :onRemove="handleRemoveTag">
+                  <WkTag
+                    :size="tagSize"
+                    type="default"
+                    :label="String(item.label)"
+                    :closable="!disabled"
+                    @close="handleRemoveTag(item.value)"
+                  />
+                </slot>
+              </span>
             </div>
             <input
               v-if="allowSearch"
@@ -350,9 +351,6 @@ export default {
     },
     handleRemoveTag(val) {
       this.$emit('deselect', val)
-    },
-    handleTagClick(item) {
-      this.$emit('tagClick', item)
     },
     focus() {
       if (this.$refs.searchInput) {

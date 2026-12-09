@@ -1,6 +1,6 @@
 <template>
   <div class="ui-progress" role="progressbar" :aria-valuemin="0" :aria-valuemax="max" :aria-valuenow="clampedValue">
-    <div class="ui-progress__bar" :style="{ width: percent + '%' }" />
+    <div class="ui-progress__bar" :class="['ui-progress__bar--' + variant]" :style="{ width: percent + '%' }" />
   </div>
 </template>
 
@@ -20,6 +20,13 @@ export default {
       default: 100,
       validator: function (v) {
         return v > 0
+      }
+    },
+    variant: {
+      type: String,
+      default: 'primary',
+      validator: function (v) {
+        return ['primary', 'success', 'warning', 'danger'].includes(v)
       }
     }
   },

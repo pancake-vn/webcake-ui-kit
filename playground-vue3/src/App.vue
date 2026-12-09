@@ -44,10 +44,21 @@
           optionSize="sm"
           showTooltip
           class="dslflsdfkdskfsdkf"
-          :options="fonts.map(font => ({ value: font, label: font, markLabel: '123' }))"
+          :options="fonts.map(font => ({ value: font, label: font }))"
         >
           <template #icon>
             <WkiMinus :size="12" />
+          </template>
+          <template #tag="{ item, tagSize, onRemove, disabled }">
+            <WkTooltip title="12333">
+              <WkTag
+                :size="tagSize"
+                type="default"
+                :label="String(item.label)"
+                :closable="!disabled"
+                @close="onRemove(item.value)"
+              />
+            </WkTooltip>
           </template>
         </WkSelect>
       </section>
@@ -1087,7 +1098,7 @@
           :emptyText="'sjdfljskdfljs'"
           enableFixedLeft
           :columns="tableV2Columns"
-          :data-source="[]"
+          :data-source="tableV2Data"
           :scroll="{ x: 1200, y: 500 }"
           :height="500"
           :rowSelection="rowSelection"

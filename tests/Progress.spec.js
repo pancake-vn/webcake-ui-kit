@@ -71,4 +71,46 @@ describe('WkProgress', () => {
     const w = mount(WkProgress, { props: { value: 50, max: 200 } })
     expect(w.find('.ui-progress').attributes('aria-valuemax')).toBe('200')
   })
+
+  // --- variant ---
+
+  it('defaults to the primary variant', () => {
+    const w = mount(WkProgress, { props: { value: 50 } })
+    expect(w.find('.ui-progress__bar').classes()).toContain('ui-progress__bar--primary')
+  })
+
+  it.each(['primary', 'success', 'warning', 'danger'])('applies the %s variant class', variant => {
+    const w = mount(WkProgress, { props: { value: 50, variant } })
+    const classes = w.find('.ui-progress__bar').classes()
+    expect(classes).toContain(`ui-progress__bar--${variant}`)
+    // only one variant class at a time
+    expect(classes.filter(c => c.indexOf('ui-progress__bar--') === 0)).toHaveLength(1)
+  })
+
+  it('updates the variant class when the prop changes', async () => {
+    const w = mount(WkProgress, { props: { value: 50, variant: 'success' } })
+    if (w.setProps) await w.setProps({ variant: 'danger' })
+    const classes = w.find('.ui-progress__bar').classes()
+    expect(classes).toContain('ui-progress__bar--danger')
+    expect(classes).not.toContain('ui-progress__bar--success')
+  })
+
+  it('variant does not affect width or aria attributes', () => {
+    const w = mount(WkProgress, { props: { value: 30, variant: 'warning' } })
+    expect(w.find('.ui-progress__bar').attributes('style')).toContain('width: 30%')
+    expect(w.find('.ui-progress').attributes('aria-valuenow')).toBe('30')
+  })
+
+  describe('variant validator', () => {
+    const validator = WkProgress.props.variant.validator
+
+    it('accepts the four supported variants', () => {
+      ;['primary', 'success', 'warning', 'danger'].forEach(v => expect(validator(v)).toBe(true))
+    })
+
+    it('rejects unknown variants', () => {
+      expect(validator('info')).toBe(false)
+      expect(validator('')).toBe(false)
+    })
+  })
 })

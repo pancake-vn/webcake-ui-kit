@@ -16,6 +16,9 @@
     <template #icon v-if="hasIconSlot()">
       <slot name="icon" />
     </template>
+    <template #tag="tagProps" v-if="hasTagSlot()">
+      <slot name="tag" v-bind="tagProps" />
+    </template>
     <template #contentHeader>
       <slot name="contentHeader" />
     </template>
@@ -197,6 +200,10 @@ export default {
 
     hasIconSlot() {
       return !!((this.$scopedSlots && this.$scopedSlots['icon']) || this.$slots['icon'])
+    },
+
+    hasTagSlot() {
+      return !!((this.$scopedSlots && this.$scopedSlots['tag']) || this.$slots['tag'])
     },
 
     emitValue(next) {

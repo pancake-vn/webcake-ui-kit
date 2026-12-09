@@ -8,7 +8,22 @@
 
 .ui-progress__bar {
   height: 100%;
-  background: var(--primary-fg);
   border-radius: var(--rounded-md) 0 0 var(--rounded-md);
   transition: width 0.2s ease;
+}
+
+.ui-progress__bar--primary {
+  background: var(--primary-fg);
+}
+
+.ui-progress__bar--success {
+  background: var(--positive);
+}
+
+.ui-progress__bar--warning {
+  background: var(--warning);
+}
+
+.ui-progress__bar--danger {
+  background: var(--destructive);
 }

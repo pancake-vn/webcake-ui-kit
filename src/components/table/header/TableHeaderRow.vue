@@ -18,7 +18,6 @@
           <slot name="selectionHeader"></slot>
         </div>
       </th>
-      <th v-if="hasScrollBar" class="ui-table__scrollbar-cell" aria-hidden="true" :style="styleFakeScrollbar" />
     </template>
     <template v-else>
       <TableHeaderCell
@@ -39,7 +38,6 @@
           />
         </template>
       </TableHeaderCell>
-      <th v-if="hasScrollBar" class="ui-table__scrollbar-cell" aria-hidden="true" :style="styleFakeScrollbar" />
     </template>
   </tr>
 </template>
@@ -63,11 +61,6 @@ export default {
       return { height: this.tableContext.layout.headerHeight + 'px' }
     },
 
-    hasScrollBar: function () {
-      const w = parseFloat(this.tableContext.layout.scrollBarWidth)
-      return !!w
-    },
-
     columnWidths() {
       return this.tableContext.layout.columnWidths
     },
@@ -77,26 +70,11 @@ export default {
     },
 
     rightStickyOffsets() {
-      const scrollBarWidth = parseFloat(this.tableContext.layout.scrollBarWidth) || 0
-      const rightOffsets = Object.fromEntries(
-        Object.entries(this.tableContext.sticky.rightOffsets).map(([key, value]) => [key, value + scrollBarWidth])
-      )
-
-      return rightOffsets
+      return this.tableContext.sticky.rightOffsets
     },
 
     hasFixedRight: function () {
       return Object.keys(this.rightStickyOffsets).length > 0
-    },
-
-    styleFakeScrollbar: function () {
-      if (this.hasFixedRight) {
-        return {
-          position: 'sticky',
-          right: '0'
-        }
-      }
-      return {}
     },
 
     customProps: function () {
@@ -160,7 +138,7 @@ export default {
 
     handleResizeStart() {
       var cells = Array.prototype.filter.call(this.$el.children, function (el) {
-        return el.tagName === 'TH' && el.className.indexOf('ui-table__scrollbar-cell') === -1
+        return el.tagName === 'TH'
       })
       var columns = this.tableContext.columns.flat
       var widths = new Map()
