@@ -1,9 +1,12 @@
 import WkProgress from '../../src/components/progress/Progress.vue'
 
+const VARIANTS = ['primary', 'success', 'warning', 'danger']
+
 export default {
   title: 'Display/Progress',
   component: WkProgress,
   argTypes: {
+    variant: { control: { type: 'select' }, options: VARIANTS },
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
     max: { control: { type: 'number', min: 1 } }
   },
@@ -28,9 +31,31 @@ const Template = args => ({
 })
 
 export const Primary = Template.bind({})
-Primary.args = { value: 60, max: 100 }
+Primary.args = { value: 60, max: 100, variant: 'primary' }
 
 export const AllVariants = () => ({
+  components: { WkProgress },
+  data() {
+    return { variants: VARIANTS }
+  },
+  template: `
+    <div style="display:flex;flex-direction:column;gap:12px;width:320px;">
+      <div v-for="v in variants" :key="v" style="display:flex;align-items:center;gap:12px;">
+        <span style="color:#6b7280;font-size:12px;width:56px;text-align:right;">{{ v }}</span>
+        <WkProgress :value="60" :variant="v" style="flex:1;" />
+      </div>
+    </div>
+  `
+})
+AllVariants.parameters = {
+  docs: {
+    description: {
+      story: '`variant`: `primary` (default), `success`, `warning`, `danger` — each sets the bar colour.'
+    }
+  }
+}
+
+export const FillLevels = () => ({
   components: { WkProgress },
   template: `
     <div style="display:flex;flex-direction:column;gap:12px;width:320px;">
@@ -41,8 +66,28 @@ export const AllVariants = () => ({
     </div>
   `
 })
-AllVariants.parameters = {
+FillLevels.parameters = {
   docs: { description: { story: '0 %, 25 %, 50 %, 75 %, and 100 % fill levels.' } }
+}
+
+export const Matrix = () => ({
+  components: { WkProgress },
+  data() {
+    return { variants: VARIANTS, levels: [0, 25, 50, 75, 100] }
+  },
+  template: `
+    <div style="display:grid;grid-template-columns:64px repeat(5, 120px);gap:12px;align-items:center;">
+      <span />
+      <span v-for="l in levels" :key="'h' + l" style="color:#6b7280;font-size:12px;">{{ l }}%</span>
+      <template v-for="v in variants" :key="v">
+        <span style="color:#6b7280;font-size:12px;">{{ v }}</span>
+        <WkProgress v-for="l in levels" :key="v + l" :value="l" :variant="v" />
+      </template>
+    </div>
+  `
+})
+Matrix.parameters = {
+  docs: { description: { story: 'Every `variant` × fill level combination.' } }
 }
 
 export const Interactive = () => ({

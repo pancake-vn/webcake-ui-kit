@@ -97,6 +97,11 @@
   display: contents;
 }
 
+/* Key holder for v-for (Vue 2 can't key <template>); keep layout identical to bare tags */
+.ui-base-select__tag-item {
+  display: contents;
+}
+
 .ui-base-select--multiple .ui-base-select__body .ui-base-select__search {
   flex: 1 1 40px;
   min-width: 40px;

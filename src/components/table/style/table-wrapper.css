@@ -1,4 +1,5 @@
 .ui-table__wrapper {
+  position: relative;
   overflow: hidden;
   border-radius: var(--rounded-2xl);
   border: 1px solid var(--border-primary);
@@ -197,10 +198,6 @@
   overflow: hidden;
 }
 
-.ui-table__wrapper ::v-deep .ui-table__scrollbar-cell {
-  z-index: 2;
-}
-
 /* Empty */
 /* Hàng/ô chỉ là "mỏ neo" cho slot empty (absolute), không được chiếm chiều cao */
 .ui-table__wrapper ::v-deep .ui-table__body .ui-table__row--empty {
@@ -235,35 +232,16 @@
   object-fit: cover;
 }
 
-/* Scrollbar */
-.ui-table__body-hold::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Scrollbar: ẩn scrollbar native, TableScrollbar vẽ overlay (xem table-scrollbar.css) */
+.ui-table__body-hold,
+.ui-table__content {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.ui-table__body-hold::-webkit-scrollbar-track:vertical {
-  border-left: 1px solid var(--border-primary);
-}
-
-.ui-table__body-hold::-webkit-scrollbar-track:horizontal {
-  border-top: 1px solid var(--border-primary);
-}
-
-.ui-table__body-hold::-webkit-scrollbar-thumb {
-  background: var(--border-primary);
-  border-radius: 3px;
-}
-
-.ui-table__body-hold::-webkit-scrollbar-thumb:vertical {
-  border-left: 2px solid transparent;
-  border-right: 1px solid transparent;
-  background-clip: content-box;
-}
-
-.ui-table__body-hold::-webkit-scrollbar-thumb:horizontal {
-  border-top: 2px solid transparent;
-  border-bottom: 1px solid transparent;
-  background-clip: content-box;
+.ui-table__body-hold::-webkit-scrollbar,
+.ui-table__content::-webkit-scrollbar {
+  display: none;
 }
 
 /* Empty: content là containing block của .ui-table__row-empty, chừa lại chiều cao header phía trên */
@@ -274,36 +252,6 @@
 
 .ui-table__wrapper ::v-deep .ui-table__content--empty .ui-table__row-empty {
   inset: var(--ui-table-header-height, 40px) 0 0 0;
-}
-
-.ui-table__content::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.ui-table__content::-webkit-scrollbar-track:vertical {
-  border-left: 1px solid var(--border-primary);
-}
-
-.ui-table__content::-webkit-scrollbar-track:horizontal {
-  border-top: 1px solid var(--border-primary);
-}
-
-.ui-table__content::-webkit-scrollbar-thumb {
-  background: var(--border-primary);
-  border-radius: 3px;
-}
-
-.ui-table__content::-webkit-scrollbar-thumb:vertical {
-  border-left: 2px solid transparent;
-  border-right: 1px solid transparent;
-  background-clip: content-box;
-}
-
-.ui-table__content::-webkit-scrollbar-thumb:horizontal {
-  border-top: 2px solid transparent;
-  border-bottom: 1px solid transparent;
-  background-clip: content-box;
 }
 
 .ui-table__wrapper ::v-deep .ui-table__header-cell--bulk.ui-table__header-cell--bulk {
@@ -319,4 +267,10 @@
   bottom: 0;
   display: flex;
   align-items: center;
+}
+
+/* Hover: hiện ngay. Rời chuột: thumb giữ hiện thêm 2s (visibility 0s linear 2s ở table-scrollbar.css) rồi mới ẩn */
+.ui-table__wrapper:hover ::v-deep .ui-table__scrollbar-thumb {
+  visibility: visible;
+  transition-delay: 0s;
 }

@@ -16,7 +16,7 @@
     <template v-if="hasScrollY && !isEmpty">
       <div ref="headerRef" class="ui-table__header-hold" style="overflow: hidden">
         <table :class="tableClass" :style="fixedTableStyle">
-          <TableColGroup :is-header="true" />
+          <TableColGroup />
           <TableHeader>
             <template #selectionHeader>
               <slot name="selectionHeader"></slot>
@@ -37,6 +37,8 @@
           </TableBody>
         </table>
       </div>
+      <TableScrollbar direction="vertical" :target="scrollEl" :top="headerHeight" />
+      <TableScrollbar v-if="hasScrollX" direction="horizontal" :target="scrollEl" />
     </template>
 
     <!-- Case 1 & 2: một table duy nhất -->
@@ -65,6 +67,7 @@
         </TableBody>
       </table>
     </div>
+    <TableScrollbar v-if="hasScrollX && !(hasScrollY && !isEmpty)" direction="horizontal" :target="scrollEl" />
   </div>
 </template>
 
@@ -72,8 +75,9 @@
 import TableColGroup from './TableColGroup.vue'
 import TableHeader from './header/TableHeader.vue'
 import TableBody from './body/TableBody.vue'
+import TableScrollbar from './TableScrollbar.vue'
 import DragPreview from './body/DragPreview.vue'
-import { toCssSize, getTargetScrollBarSize } from '../../utils/common'
+import { toCssSize } from '../../utils/common'
 
 export default {
   name: 'TableWrapper',
@@ -81,13 +85,14 @@ export default {
   data: () => {
     return {
       toCssSize,
-      getTargetScrollBarSize,
       isPingedLeft: false,
-      isPingedRight: false
+      isPingedRight: false,
+      // Phần tử cuộn thật (body-hold hoặc content) — $refs không reactive nên giữ bản sao để truyền cho TableScrollbar
+      scrollEl: null
     }
   },
 
-  components: { TableColGroup, TableHeader, TableBody, DragPreview },
+  components: { TableColGroup, TableHeader, TableBody, TableScrollbar, DragPreview },
 
   inject: ['tableContext'],
 
@@ -123,6 +128,10 @@ export default {
 
     hasDraggable() {
       return !!(this.tableContext.draggable && this.tableContext.draggable.enabled)
+    },
+
+    headerHeight() {
+      return this.tableContext.layout.headerHeight
     },
 
     tableClass: function () {
@@ -204,11 +213,12 @@ export default {
       this.isPingedLeft = scrollLeft > 0
       this.isPingedRight = scrollLeft < scrollWidth - clientWidth
     },
+    syncScrollEl() {
+      // bodyRef đổi phần tử khi chuyển giữa Case 3 (body-hold) và Case 1 & 2 (content)
+      if (this.$refs.bodyRef !== this.scrollEl) this.scrollEl = this.$refs.bodyRef || null
+    },
     updateScrollState() {
       if (this.$refs.bodyRef) {
-        const { width } = getTargetScrollBarSize(this.$refs.bodyRef)
-        this.tableContext.layout.scrollBarWidth = width == 'auto' ? '0px' : width
-
         if (!this.hasScrollX) return
 
         const { scrollWidth, clientWidth, scrollLeft } = this.$refs.bodyRef
@@ -239,13 +249,6 @@ export default {
         })
       }
     },
-    'tableContext.layout.scrollBarWidth': function (newVal, oldVal) {
-      if (newVal !== oldVal) {
-        this.$nextTick(() => {
-          this.tableContext.layout.columnWidths = new Map()
-        })
-      }
-    },
     hasSelectionHeader: function (val) {
       if (!this.$refs.headerRef) return
       if (!val && this.$refs.bodyRef) {
@@ -256,12 +259,17 @@ export default {
     }
   },
 
+  updated: function () {
+    this.syncScrollEl()
+  },
+
   mounted: function () {
     const self = this
     this.tableContext.draggable.getPreviewEl = function () {
       return self.$refs.dragPreview && self.$refs.dragPreview.$el
     }
 
+    this.syncScrollEl()
     this.updateScrollState()
   }
 }

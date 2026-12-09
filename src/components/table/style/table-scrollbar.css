@@ -1,0 +1,62 @@
+/* Overlay scrollbar: nằm đè lên vùng cuộn, không chiếm layout. Wrapper (.ui-table__wrapper) là containing block. */
+.ui-table__scrollbar {
+  position: absolute;
+  z-index: 3;
+  user-select: none;
+  touch-action: none;
+}
+
+.ui-table__scrollbar--vertical {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+}
+
+.ui-table__scrollbar--horizontal {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+}
+
+.ui-table__scrollbar-thumb {
+  position: absolute;
+  background: var(--border-primary);
+  border-radius: 3px;
+  transition: background-color 0.15s ease;
+}
+
+/* Thumb mảnh 6px, canh sát mép; to ra khi hover/kéo */
+.ui-table__scrollbar--vertical .ui-table__scrollbar-thumb {
+  top: 0;
+  right: 0;
+  width: 6px;
+  transition:
+    background-color 0.15s ease,
+    width 0.15s ease,
+    visibility 0s linear 2s;
+  visibility: hidden;
+}
+
+.ui-table__scrollbar--horizontal .ui-table__scrollbar-thumb {
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  transition:
+    background-color 0.15s ease,
+    height 0.15s ease,
+    visibility 0s linear 2s;
+  visibility: hidden;
+}
+
+/* Đang kéo thumb thì giữ hiện kể cả khi con trỏ ra ngoài wrapper */
+.ui-table__scrollbar--dragging .ui-table__scrollbar-thumb {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.ui-table__scrollbar:hover .ui-table__scrollbar-thumb,
+.ui-table__scrollbar--dragging .ui-table__scrollbar-thumb {
+  background: var(--border-focus);
+}

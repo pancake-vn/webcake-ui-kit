@@ -278,4 +278,100 @@ describe('WkSelect', () => {
     w.vm.handleClear()
     expect(w.vm.tagOptions).toEqual([])
   })
+
+  // --- #tag slot ---
+  // Slot props passed down from BaseSelect: { item: {value,label}, size, disabled, onRemove }
+
+  describe('#tag slot', () => {
+    // Destructures every prop the child hands to the slot and renders them into data-* attrs.
+    function mountWithTag(props) {
+      return mount({
+        components: { WkSelect },
+        data() {
+          return { selectProps: props, changes: [] }
+        },
+        template: `
+          <WkSelect v-bind="selectProps" @change="changes.push($event)">
+            <template #tag="{ item, size, disabled, onRemove }">
+              <span
+                class="custom-tag"
+                :data-value="String(item.value)"
+                :data-size="size"
+                :data-disabled="String(disabled)"
+                :data-remove-type="typeof onRemove"
+              >
+                <em class="custom-tag__label">{{ item.label }}</em>
+                <button class="custom-tag__remove" type="button" @click.stop="onRemove(item.value)">x</button>
+              </span>
+            </template>
+          </WkSelect>
+        `
+      })
+    }
+
+    it('renders the slot instead of the default WkTag, one per selected value', () => {
+      const w = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple', 'Cherry'] })
+      expect(w.findAll('.custom-tag').length).toBe(2)
+      expect(w.findAll('.ui-tag').length).toBe(0)
+    })
+
+    it('falls back to the default WkTag when no #tag slot is provided', () => {
+      const w = mount(WkSelect, { props: { mode: 'multiple', options: FRUITS, value: ['Apple'] } })
+      expect(w.findAll('.ui-tag').length).toBe(1)
+      expect(w.findAll('.custom-tag').length).toBe(0)
+    })
+
+    it('passes item { value, label } resolved from options', () => {
+      const w = mountWithTag({ mode: 'multiple', options: FRUIT_OBJS, value: ['banana'] })
+      const tag = w.find('.custom-tag')
+      expect(tag.attributes('data-value')).toBe('banana')
+      expect(tag.find('.custom-tag__label').text()).toBe('Banana')
+    })
+
+    it('item.label falls back to the raw value when no option matches', () => {
+      const w = mountWithTag({ mode: 'tags', options: FRUITS, value: ['Mango'] })
+      expect(w.find('.custom-tag__label').text()).toBe('Mango')
+    })
+
+    it('passes size derived from the select size (xs/sm -> sm, md/lg -> md)', () => {
+      const expected = { xs: 'sm', sm: 'sm', md: 'md', lg: 'md' }
+      Object.keys(expected).forEach(size => {
+        const w = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple'], size })
+        expect(w.find('.custom-tag').attributes('data-size')).toBe(expected[size])
+      })
+    })
+
+    it('passes disabled=false by default and true when the select is disabled', () => {
+      const enabled = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple'] })
+      expect(enabled.find('.custom-tag').attributes('data-disabled')).toBe('false')
+      const disabled = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple'], disabled: true })
+      expect(disabled.find('.custom-tag').attributes('data-disabled')).toBe('true')
+    })
+
+    it('passes onRemove as a function', () => {
+      const w = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple'] })
+      expect(w.find('.custom-tag').attributes('data-remove-type')).toBe('function')
+    })
+
+    it('onRemove(item.value) deselects the value and emits change without it', async () => {
+      const w = mountWithTag({ mode: 'multiple', options: FRUITS, value: ['Apple', 'Banana'] })
+      await w.findAll('.custom-tag__remove')[0].trigger('click')
+      expect(w.vm.changes[0]).toEqual(['Banana'])
+    })
+
+    it('renders the slot in tags mode too', () => {
+      const w = mountWithTag({ mode: 'tags', options: FRUITS, value: ['Apple', 'Mango'] })
+      expect(w.findAll('.custom-tag').length).toBe(2)
+    })
+
+    it('does not render the slot in single mode', () => {
+      const w = mountWithTag({ options: FRUITS, value: 'Apple' })
+      expect(w.findAll('.custom-tag').length).toBe(0)
+    })
+
+    it('does not render the slot when there is no value', () => {
+      const w = mountWithTag({ mode: 'multiple', options: FRUITS, value: [] })
+      expect(w.findAll('.custom-tag').length).toBe(0)
+    })
+  })
 })

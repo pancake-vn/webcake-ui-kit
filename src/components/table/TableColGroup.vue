@@ -6,7 +6,6 @@
       :class="isSelectionCol(col) ? 'ui-table__selection-col' : ''"
       :style="colStyle(col)"
     />
-    <col v-if="hasScrollBar" :style="{ width: tableContext.layout.scrollBarWidth }" />
   </colgroup>
 </template>
 
@@ -17,9 +16,6 @@ import { SELECTION_COLUMN, DRAGGABLE_COLUMN } from './constants.js'
 export default {
   name: 'TableColGroup',
   inject: ['tableContext'],
-  props: {
-    isHeader: { type: Boolean, default: false }
-  },
   methods: {
     toCssSize,
     colStyle: function (col) {
@@ -46,17 +42,6 @@ export default {
     },
     isDraggableCol: function (col) {
       return col.key === DRAGGABLE_COLUMN
-    }
-  },
-  computed: {
-    hasScrollBar: function () {
-      return this.isHeader && this.tableContext.layout.scrollBarWidth != '0px' && !this.hasSelectionHeader
-    },
-    hasSelectionHeader: function () {
-      const hasKeys = this.tableContext.selection.selectedRowKeys.length > 0
-      const hasSlot = this.tableContext.layout.hasSlotSelectionHeader
-
-      return hasKeys && hasSlot
     }
   }
 }

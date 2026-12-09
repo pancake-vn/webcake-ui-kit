@@ -469,6 +469,126 @@ CustomFieldNames.parameters = {
   }
 }
 
+// ── Custom tag (#tag slot) ────────────────────────────────────────────────────
+
+const TAG_SLOT_DOC =
+  '`#tag` slot (`multiple` / `treeCheckable`) replaces the default `<WkTag>` for **each** selected value. ' +
+  'It is a scoped slot — destructure the props passed down by `BaseSelect`:\n\n' +
+  '| Prop | Type | Description |\n' +
+  '| --- | --- | --- |\n' +
+  '| `item` | `{ value, label }` | The selected node. `label` comes from the tree node (`fieldNames.label`), falling back to `value`. |\n' +
+  '| `size` | `string` | Tag size derived from the select size. Forward it to your tag. |\n' +
+  '| `disabled` | `boolean` | Select is disabled — hide the remove button / ignore clicks. |\n' +
+  '| `onRemove` | `(value) => void` | Deselects a value (un-checks the node when `treeCheckable`). Call `onRemove(item.value)`. |\n\n' +
+  '```vue\n' +
+  '<WkSelectTree multiple v-model="selected" :tree-data="treeData">\n' +
+  '  <template #tag="{ item, size, disabled, onRemove }">\n' +
+  '    <WkTag :size="size" :label="String(item.label)" :closable="!disabled" @close="onRemove(item.value)" />\n' +
+  '  </template>\n' +
+  '</WkSelectTree>\n' +
+  '```'
+
+export const CustomTag = () => ({
+  components: { WkSelectTree },
+  data() {
+    return { selected: ['react', 'go'], treeData: TREE_DATA }
+  },
+  template: `
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:340px;">
+      <WkSelectTree :multiple="true" :value="selected" :tree-data="treeData" placeholder="Select skills" style="width:100%;" @change="selected = $event">
+        <template #tag="{ item, size, disabled, onRemove }">
+          <span
+            :data-size="size"
+            :style="{
+              display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '0 8px', height: '22px',
+              borderRadius: '11px', background: disabled ? '#e5e7eb' : '#dbeafe', color: '#1e40af', fontSize: '12px'
+            }"
+          >
+            {{ item.label }}
+            <button
+              v-if="!disabled"
+              type="button"
+              aria-label="remove"
+              style="border:0;background:transparent;cursor:pointer;color:inherit;padding:0;line-height:1;"
+              @click.stop="onRemove(item.value)"
+            >×</button>
+          </span>
+        </template>
+      </WkSelectTree>
+      <code style="font-size:13px;">value = {{ JSON.stringify(selected) }}</code>
+    </div>
+  `
+})
+CustomTag.parameters = {
+  docs: { description: { story: TAG_SLOT_DOC } }
+}
+
+export const CustomTagCheckable = () => ({
+  components: { WkSelectTree },
+  data() {
+    return { selected: ['react', 'vue'], treeData: TREE_DATA }
+  },
+  template: `
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;width:340px;">
+      <WkSelectTree :tree-checkable="true" :default-expand-all="true" :value="selected" :tree-data="treeData" placeholder="Select skills" style="width:100%;" @change="selected = $event">
+        <template #tag="{ item, onRemove, disabled }">
+          <span style="display:inline-flex;align-items:center;gap:4px;padding:0 8px;height:22px;border-radius:4px;background:#dcfce7;color:#166534;font-size:12px;">
+            ✓ {{ item.label }}
+            <button v-if="!disabled" type="button" style="border:0;background:transparent;cursor:pointer;color:inherit;padding:0;" @click.stop="onRemove(item.value)">×</button>
+          </span>
+        </template>
+      </WkSelectTree>
+      <code style="font-size:13px;">value = {{ JSON.stringify(selected) }}</code>
+    </div>
+  `
+})
+CustomTagCheckable.parameters = {
+  docs: {
+    description: {
+      story:
+        'With `treeCheckable`, `onRemove(item.value)` un-checks the node (and re-derives the stored value per `showCheckedStrategy`).'
+    }
+  }
+}
+
+export const CustomTagSlotProps = () => ({
+  components: { WkSelectTree },
+  data() {
+    return { selected: ['react', 'vue'], treeData: TREE_DATA }
+  },
+  template: `
+    <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start;width:340px;">
+      <WkSelectTree :multiple="true" :value="selected" :tree-data="treeData" size="lg" style="width:100%;" @change="selected = $event">
+        <template #tag="{ item, size, disabled, onRemove }">
+          <span style="display:inline-flex;flex-direction:column;font-size:11px;line-height:1.3;padding:2px 6px;border:1px dashed #9ca3af;border-radius:4px;">
+            <b>item.label = {{ item.label }}</b>
+            <span>item.value = {{ item.value }}</span>
+            <span>size = {{ size }}</span>
+            <span>disabled = {{ disabled }}</span>
+            <a href="#" @click.prevent.stop="onRemove(item.value)">onRemove(item.value)</a>
+          </span>
+        </template>
+      </WkSelectTree>
+      <WkSelectTree :multiple="true" :value="selected" :tree-data="treeData" disabled style="width:100%;">
+        <template #tag="{ item, disabled }">
+          <span style="font-size:12px;padding:0 6px;background:#f3f4f6;color:#9ca3af;border-radius:4px;">
+            {{ item.label }} (disabled={{ disabled }})
+          </span>
+        </template>
+      </WkSelectTree>
+    </div>
+  `
+})
+CustomTagSlotProps.parameters = {
+  docs: {
+    description: {
+      story:
+        'Debug view that prints every prop received by `#tag`: `item`, `size`, `disabled`, `onRemove`. ' +
+        'The second select is `disabled`, so the slot receives `disabled = true`.'
+    }
+  }
+}
+
 // ── WithIcon ──────────────────────────────────────────────────────────────────
 
 export const WithIcon = () => ({
