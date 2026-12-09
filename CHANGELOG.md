@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.12] - 2026-12-09
+
+### Added
+- `WkSelect` and `WkSelectTree` accept a new `tag` slot to customize the rendering of selected tags in multiple/tags mode.
+- `WkProgress` accepts a new `variant` prop (`primary`, `success`, `warning`, `danger`) to color the progress bar.
+
+### Changed
+- `WkTable` now renders a custom overlay scrollbar instead of styled native/webkit scrollbars, giving a consistent appearance across browsers and showing the thumb on hover.
+- Clicking a selected tag inside `WkSelect` or `WkSelectTree` no longer emits a `tagClick` event by default; use the new `tag` slot to add custom click handling.
+
+### Fixed
+- `WkTable` no longer attempts to resize columns when the table has no rows.
+
 ## [1.6.11] - 2026-12-08
 
 ### Added
