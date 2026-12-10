@@ -461,6 +461,7 @@ export default {
         value: props.value,
         disabled: !!props.disabled,
         markLabel: props.markLabel,
+        description: props.description,
         data: props,
         icon: prefixFn ? null : this._normalizeIcon(props.icon),
         prefixFn: prefixFn || null,
@@ -545,6 +546,7 @@ export default {
         markLabel: opt.markLabel,
         value: opt.value,
         disabled: !!opt.disabled,
+        description: opt.description,
         data: opt,
         icon: this._normalizeIcon(opt.icon)
       }

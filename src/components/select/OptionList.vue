@@ -112,6 +112,7 @@ export default {
       return {
         label: option.label,
         active: this.isSelected(option.value),
+        description: option.description,
         disabled: option.disabled,
         size: this.optionSize
       }

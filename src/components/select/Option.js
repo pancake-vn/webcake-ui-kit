@@ -12,6 +12,7 @@ const Option = {
       type: Boolean,
       default: false
     },
+    description: String,
     markLabel: String,
     icon: {
       type: Object

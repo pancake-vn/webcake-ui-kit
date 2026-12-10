@@ -44,8 +44,15 @@
           optionSize="sm"
           showTooltip
           class="dslflsdfkdskfsdkf"
-          :options="fonts.map(font => ({ value: font, label: font }))"
         >
+          <WkSelectOption
+            v-for="opt in fonts.map(font => ({ value: font, label: font, description: 'abc' }))"
+            :key="opt.value"
+            :value="opt.value"
+            :description="opt.description"
+            size="sm"
+            :label="opt.label"
+          />
           <template #icon>
             <WkiMinus :size="12" />
           </template>
