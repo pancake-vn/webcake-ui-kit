@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.14] - 2026-12-11
+
+### Added
+- Adds 534 new Lucide-based icons, exported with the `Wki` prefix (for example `WkiAd`, `WkiAvocado`, `WkiBroomSparkles`, and `WkiCalendarArrowLeft`).
+
 ## [1.6.13] - 2026-12-10
 
 ### Added
