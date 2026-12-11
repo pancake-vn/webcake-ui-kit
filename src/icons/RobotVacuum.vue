@@ -1,0 +1,38 @@
+<template>
+  <BaseIcon v-bind="$attrs" v-on="listeners">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M11 17h2" />
+      <path d="M12 12h.01" />
+      <path d="M17 12a5 5 0 0 0-10 0" />
+      <path d="M19 2v2.8" />
+      <path d="M2 5h2.8" />
+      <path d="M22 5h-2.8" />
+      <path d="M5 2v2.8" />
+      <circle cx="12" cy="12" r="10" />
+    </svg>
+  </BaseIcon>
+</template>
+
+<script>
+import BaseIcon from './BaseIcon.vue'
+
+export default {
+  name: 'RobotVacuum',
+  components: { BaseIcon },
+  inheritAttrs: false,
+  emits: [],
+  computed: {
+    listeners() {
+      return this.$listeners || {}
+    }
+  }
+}
+</script>
