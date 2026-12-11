@@ -1,0 +1,35 @@
+<template>
+  <BaseIcon v-bind="$attrs" v-on="listeners">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m15 17-3-3" />
+      <path d="M8 10s2 1 4 1 4-1 4-1" />
+      <path d="m9 17 3-3v-3" />
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="7" r=".5" fill="currentColor" />
+    </svg>
+  </BaseIcon>
+</template>
+
+<script>
+import BaseIcon from './BaseIcon.vue'
+
+export default {
+  name: 'CirclePersonArmsSpread',
+  components: { BaseIcon },
+  inheritAttrs: false,
+  emits: [],
+  computed: {
+    listeners() {
+      return this.$listeners || {}
+    }
+  }
+}
+</script>

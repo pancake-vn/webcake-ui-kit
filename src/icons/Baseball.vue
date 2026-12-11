@@ -1,0 +1,37 @@
+<template>
+  <BaseIcon v-bind="$attrs" v-on="listeners">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M2 12A10 10 0 0 0 12 2" />
+      <path d="M22 12a10 10 0 0 0-10 10" />
+      <path d="m11.5 8.5-2-2" />
+      <path d="m14.5 17.5-2-2" />
+      <path d="m17.5 14.5-2-2" />
+      <path d="m8.5 11.5-2-2" />
+    </svg>
+  </BaseIcon>
+</template>
+
+<script>
+import BaseIcon from './BaseIcon.vue'
+
+export default {
+  name: 'Baseball',
+  components: { BaseIcon },
+  inheritAttrs: false,
+  emits: [],
+  computed: {
+    listeners() {
+      return this.$listeners || {}
+    }
+  }
+}
+</script>

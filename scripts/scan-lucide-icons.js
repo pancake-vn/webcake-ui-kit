@@ -5,19 +5,28 @@
  * Scans the locally cloned Lucide repository, builds a normalized icon manifest,
  * and generates Vue 2 + Vue 3 dual-compatible icon components into src/icons/.
  *
+ * Default mode is INCREMENTAL: only icons that are not yet in the project are
+ * generated. An icon counts as "existing" when its kebab name is in the manifest,
+ * OR src/icons/<Pascal>.vue exists, OR Wki<Pascal> is already exported. Existing
+ * files (including hand-written ones) are never overwritten unless --force.
+ *
  * Usage:
- *   node scripts/scan-lucide-icons.js                       # scan all
- *   node scripts/scan-lucide-icons.js --limit 5             # scan first N (alphabetical)
+ *   node scripts/scan-lucide-icons.js                       # generate missing icons only
+ *   node scripts/scan-lucide-icons.js --dry-run             # list what would be generated, write nothing
+ *   node scripts/scan-lucide-icons.js --limit 5             # only first N missing icons (alphabetical)
  *   node scripts/scan-lucide-icons.js --lucide /abs/path    # override lucide repo path
- *   node scripts/scan-lucide-icons.js --dry-run             # build manifest only, no .vue
+ *   node scripts/scan-lucide-icons.js --force               # also regenerate icons already in the manifest
+ *                                                           # (hand-written files that are not in the manifest stay protected)
  *
  * Output:
- *   scripts/generated/icons/manifest.json
- *   src/icons/Wki<PascalName>.vue   (one per icon)
- *   src/icons/index.js              (exports appended deterministically, fenced block)
+ *   scripts/generated/icons/manifest.json   (merged with existing entries)
+ *   src/icons/<PascalName>.vue              (one per new icon)
+ *   src/icons/index.js                      (new exports inserted into the fenced block;
+ *                                            existing lines in the block are preserved)
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 
@@ -26,12 +35,13 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 // -------------------- args --------------------
 
 function parseArgs(argv) {
-  const out = { limit: Infinity, lucide: null, dryRun: false }
+  const out = { limit: Infinity, lucide: null, dryRun: false, force: false }
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--limit') out.limit = parseInt(argv[++i], 10)
     else if (a === '--lucide') out.lucide = argv[++i]
     else if (a === '--dry-run') out.dryRun = true
+    else if (a === '--force') out.force = true
   }
   return out
 }
@@ -105,6 +115,37 @@ function readJsonSafe(p) {
   }
 }
 
+const EXTENDS_PREFIX = '$extends:'
+
+// Upstream Lucide categories intentionally not surfaced in this kit: every icon
+// carrying them also has an older category, so dropping the label loses nothing
+// and keeps the Storybook sidebar compact. Keep `letters-digits` (no old fit).
+const DROPPED_CATEGORIES = new Set(['ai', 'education', 'logistics'])
+
+/**
+ * Lucide encodes "inherit the categories of icon X" as "$extends:X" inside
+ * `categories`. Resolve it recursively into the real category names.
+ * Unresolvable targets are dropped (and reported via `warnings`).
+ */
+function resolveCategories(rawCategories, warnings, ownerName, seen = new Set()) {
+  const out = []
+  for (const c of rawCategories || []) {
+    if (typeof c === 'string' && c.startsWith(EXTENDS_PREFIX)) {
+      const target = c.slice(EXTENDS_PREFIX.length)
+      if (seen.has(target)) continue // cycle guard
+      const meta = readJsonSafe(join(LUCIDE_ICONS, `${target}.json`))
+      if (!meta) {
+        warnings.push(`${ownerName}: cannot resolve ${c}`)
+        continue
+      }
+      out.push(...resolveCategories(meta.categories, warnings, ownerName, new Set([...seen, target])))
+    } else {
+      out.push(c)
+    }
+  }
+  return [...new Set(out)].filter(c => !DROPPED_CATEGORIES.has(c))
+}
+
 function extractSvgInner(svgRaw) {
   const openMatch = svgRaw.match(/<svg[^>]*>/)
   const closeMatch = svgRaw.match(/<\/svg>\s*$/)
@@ -124,6 +165,8 @@ function reindentInner(inner) {
 }
 
 // -------------------- Step 3: build manifest --------------------
+
+const categoryWarnings = []
 
 function buildManifest(grouped, limit) {
   const slice = grouped.slice(0, Math.min(limit, grouped.length))
@@ -145,7 +188,7 @@ function buildManifest(grouped, limit) {
         svgInner: inner,
         metadata: {
           tags: meta.tags || [],
-          categories: meta.categories || [],
+          categories: resolveCategories(meta.categories, categoryWarnings, g.name),
           contributors: meta.contributors || []
         },
         generation: {
@@ -202,11 +245,73 @@ export default {
 `
 }
 
-// -------------------- Step 5: write outputs --------------------
+// -------------------- Step 5: detect what already exists --------------------
 
-function writeManifest(manifest) {
-  ensureDir(dirname(OUT_MANIFEST))
-  const slim = manifest.entries.map(e => ({
+const EXPORT_MARKER_START = '// --- AUTO-GENERATED LUCIDE EXPORTS START ---'
+const EXPORT_MARKER_END = '// --- AUTO-GENERATED LUCIDE EXPORTS END ---'
+
+function readExistingManifest() {
+  if (!existsSync(OUT_MANIFEST)) return { icons: [] }
+  try {
+    const m = JSON.parse(readFileSync(OUT_MANIFEST, 'utf8'))
+    return { ...m, icons: Array.isArray(m.icons) ? m.icons : [] }
+  } catch (e) {
+    throw new Error(`Cannot parse existing manifest ${OUT_MANIFEST}: ${e.message}`)
+  }
+}
+
+function readExistingExports() {
+  const names = new Set()
+  if (!existsSync(OUT_INDEX)) return names
+  const re = /export\s*\{\s*default\s+as\s+(\w+)\s*\}/g
+  const src = readFileSync(OUT_INDEX, 'utf8')
+  let m
+  while ((m = re.exec(src)) !== null) names.add(m[1])
+  return names
+}
+
+/**
+ * Split grouped lucide icons into: toGenerate / skipped (already present).
+ * Reasons: in-manifest | file-exists | already-exported.
+ * `in-manifest` is bypassed by --force; file-exists/already-exported for icons
+ * NOT in the manifest (= hand-written) are always protected.
+ */
+function classify(grouped, manifest) {
+  const inManifest = new Set(manifest.icons.map(i => i.name))
+  const files = new Set(readdirSync(OUT_ICONS_DIR))
+  const exported = readExistingExports()
+
+  // Case-insensitive filesystems (macOS/Windows) treat LetterS.vue and Letters.vue
+  // as the same file, so two icons whose file names differ only by case cannot coexist.
+  const takenLower = new Set([...files].map(f => f.toLowerCase()))
+
+  const toGenerate = []
+  const present = []
+  const collisions = []
+  for (const g of grouped) {
+    const pascal = toComponentName(g.name)
+    const known = inManifest.has(g.name)
+    const fileExists = files.has(`${pascal}.vue`)
+    const isExported = exported.has(`Wki${pascal}`)
+
+    if (!known && (fileExists || isExported)) {
+      collisions.push({ name: g.name, reason: 'collision-with-handwritten', file: `${pascal}.vue` })
+    } else if (known && !args.force) {
+      present.push(g.name)
+    } else if (!fileExists && takenLower.has(`${pascal}.vue`.toLowerCase())) {
+      collisions.push({ name: g.name, reason: 'case-insensitive-collision', file: `${pascal}.vue` })
+    } else {
+      takenLower.add(`${pascal}.vue`.toLowerCase())
+      toGenerate.push(g)
+    }
+  }
+  return { toGenerate, present, collisions }
+}
+
+// -------------------- Step 6: write outputs --------------------
+
+function slimEntry(e) {
+  return {
     name: e.name,
     componentName: e.componentName,
     displayName: e.displayName,
@@ -215,94 +320,143 @@ function writeManifest(manifest) {
     fileName: e.generation.fileName,
     directory: e.generation.directory,
     metadata: e.metadata
-  }))
+  }
+}
+
+function lucideCommit() {
+  try {
+    return execFileSync('git', ['-C', LUCIDE_ROOT, 'rev-parse', '--short', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+function writeManifest(existing, newEntries, totalAvailable, skipped) {
+  ensureDir(dirname(OUT_MANIFEST))
+  // Self-heal entries written by older runs that kept raw "$extends:*" categories.
+  for (const i of existing.icons) {
+    const cats = (i.metadata && i.metadata.categories) || []
+    if (cats.some(c => String(c).startsWith(EXTENDS_PREFIX) || DROPPED_CATEGORIES.has(c))) {
+      const meta = readJsonSafe(join(LUCIDE_ICONS, `${i.name}.json`))
+      i.metadata.categories = resolveCategories(meta ? meta.categories : cats, categoryWarnings, i.name)
+    }
+  }
+  const byName = new Map(existing.icons.map(i => [i.name, i]))
+  for (const e of newEntries) byName.set(e.name, slimEntry(e))
+  const icons = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
   writeFileSync(
     OUT_MANIFEST,
     JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
         source: 'lucide/icons',
-        count: slim.length,
-        totalAvailable: manifest.totalAvailable,
-        skipped: manifest.skipped,
-        icons: slim
+        sourceCommit: lucideCommit(),
+        count: icons.length,
+        totalAvailable,
+        skipped,
+        icons
       },
       null,
       2
     ) + '\n'
   )
+  return icons.length
 }
 
-function writeComponents(manifest) {
+function writeComponents(entries) {
   ensureDir(OUT_ICONS_DIR)
-  for (const entry of manifest.entries) {
-    const target = join(OUT_ICONS_DIR, entry.generation.fileName)
-    writeFileSync(target, generateVueComponent(entry))
+  for (const entry of entries) {
+    writeFileSync(join(OUT_ICONS_DIR, entry.generation.fileName), generateVueComponent(entry))
   }
 }
 
-// -------------------- Step 6: update src/icons/index.js --------------------
+// -------------------- Step 7: update src/icons/index.js --------------------
 
-const EXPORT_MARKER_START = '// --- AUTO-GENERATED LUCIDE EXPORTS START ---'
-const EXPORT_MARKER_END = '// --- AUTO-GENERATED LUCIDE EXPORTS END ---'
+/**
+ * Insert export lines for new icons into the fenced block. Existing lines in the
+ * block (including hand-written ones) are left untouched; duplicates are skipped.
+ */
+function updateIndex(entries) {
+  const existing = existsSync(OUT_INDEX) ? readFileSync(OUT_INDEX, 'utf8') : ''
+  const exported = readExistingExports()
 
-function updateIndex(manifest) {
-  let existing = ''
-  if (existsSync(OUT_INDEX)) existing = readFileSync(OUT_INDEX, 'utf8')
+  const newLines = entries
+    .filter(e => !exported.has(e.displayName))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName))
+    .map(e => `export { default as ${e.displayName} } from './${e.generation.fileName}'`)
+  if (newLines.length === 0) return 0
 
   const startIdx = existing.indexOf(EXPORT_MARKER_START)
   const endIdx = existing.indexOf(EXPORT_MARKER_END)
-  let preserved = existing
-  if (startIdx !== -1 && endIdx !== -1) {
-    preserved =
-      existing.slice(0, startIdx).trimEnd() +
-      '\n' +
-      existing.slice(endIdx + EXPORT_MARKER_END.length).replace(/^\n+/, '')
+
+  let next
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    const before = existing.slice(0, endIdx).replace(/\s+$/, '')
+    const after = existing.slice(endIdx)
+    next = `${before}\n${newLines.join('\n')}\n\n${after}`
+  } else {
+    const preserved = existing.trimEnd()
+    next =
+      (preserved ? preserved + '\n\n' : '') + `${EXPORT_MARKER_START}\n${newLines.join('\n')}\n\n${EXPORT_MARKER_END}\n`
   }
-  preserved = preserved.trimEnd()
-
-  const lines = manifest.entries
-    .slice()
-    .sort((a, b) => a.displayName.localeCompare(b.displayName))
-    .map(e => `export { default as ${e.displayName} } from './${e.generation.fileName}'`)
-    .join('\n')
-
-  const block = `${EXPORT_MARKER_START}\n${lines}\n${EXPORT_MARKER_END}\n`
-  const next = (preserved ? preserved + '\n\n' : '') + block
   writeFileSync(OUT_INDEX, next)
+  return newLines.length
 }
 
 // -------------------- main --------------------
 
 function main() {
-  console.log(`[scan] lucide root: ${LUCIDE_ROOT}`)
+  console.log(`[scan] lucide root: ${LUCIDE_ROOT} (${lucideCommit() || 'not a git repo'})`)
+  console.log(`[scan] mode: ${args.force ? 'force' : 'incremental (missing only)'}`)
   console.log(`[scan] limit: ${args.limit === Infinity ? 'all' : args.limit}`)
   console.log(`[scan] dry-run: ${args.dryRun}`)
 
   const grouped = scanLucideIcons(LUCIDE_ICONS)
   console.log(`[scan] found ${grouped.length} svg files in lucide/icons`)
 
-  const manifest = buildManifest(grouped, args.limit)
-  console.log(`[manifest] entries: ${manifest.entries.length}, skipped: ${manifest.skipped.length}`)
+  const existingManifest = readExistingManifest()
+  const { toGenerate, present, collisions } = classify(grouped, existingManifest)
+  console.log(
+    `[diff] missing: ${toGenerate.length}, already present: ${present.length}, collisions: ${collisions.length}`
+  )
 
-  writeManifest(manifest)
-  console.log(`[write] manifest: ${relative(REPO_ROOT, OUT_MANIFEST)}`)
+  const manifest = buildManifest(toGenerate, args.limit)
+  manifest.totalAvailable = grouped.length
+  console.log(`[manifest] new entries: ${manifest.entries.length}, malformed: ${manifest.skipped.length}`)
 
-  if (!args.dryRun) {
-    writeComponents(manifest)
+  if (args.dryRun) {
+    for (const e of manifest.entries) console.log(`  + ${e.generation.fileName}  (${e.displayName})`)
+  } else {
+    writeComponents(manifest.entries)
     console.log(`[write] components: ${manifest.entries.length} files into ${relative(REPO_ROOT, OUT_ICONS_DIR)}`)
-    updateIndex(manifest)
-    console.log(`[write] exports updated in ${relative(REPO_ROOT, OUT_INDEX)}`)
+    const total = writeManifest(existingManifest, manifest.entries, grouped.length, manifest.skipped)
+    console.log(`[write] manifest: ${relative(REPO_ROOT, OUT_MANIFEST)} (${total} icons total)`)
+    const added = updateIndex(manifest.entries)
+    console.log(`[write] exports: +${added} in ${relative(REPO_ROOT, OUT_INDEX)}`)
   }
 
+  const skippedTotal = present.length + collisions.length + manifest.skipped.length
   console.log('')
-  console.log(`Processed: ${manifest.entries.length + manifest.skipped.length}`)
+  console.log(`Processed: ${grouped.length}`)
   console.log(`Generated: ${args.dryRun ? 0 : manifest.entries.length}`)
-  console.log(`Skipped:   ${manifest.skipped.length}`)
-  console.log(`Failed:    0`)
+  console.log(`Skipped:   ${skippedTotal}`)
+  console.log(`Failed:    ${manifest.skipped.length}`)
+  if (collisions.length) {
+    console.log('')
+    console.log('Collisions (not generated — resolve manually):')
+    for (const c of collisions) console.log(`  - ${c.name} -> ${c.file} [${c.reason}]`)
+  }
+  if (categoryWarnings.length) {
+    console.log('')
+    console.log('Category warnings:')
+    for (const w of categoryWarnings) console.log(`  - ${w}`)
+  }
   if (manifest.skipped.length) {
     console.log('')
-    console.log('Skipped detail:')
+    console.log('Malformed:')
     for (const s of manifest.skipped) console.log(`  - ${s.name}: ${s.reason}`)
   }
 }
